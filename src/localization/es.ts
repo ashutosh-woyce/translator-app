@@ -1,0 +1,98 @@
+import type { Strings } from './en';
+
+export const es: Strings = {
+  language: { en: 'inglés', es: 'español' },
+  tabs: { speak: 'Hablar', type: 'Escribir', faceToFace: 'Cara a cara', saved: 'Guardadas' },
+  common: {
+    settings: 'Ajustes',
+    back: 'Atrás',
+    swap: 'Cambiar idiomas',
+    direction: 'De {{from}} a {{to}}',
+    play: 'Escuchar',
+    playing: 'Sonando…',
+    stopPlaying: 'Detener el audio',
+    copy: 'Copiar',
+    copied: 'Copiado',
+    save: 'Guardar',
+    saved: 'Guardada',
+    clear: 'Borrar',
+    cancel: 'Cancelar',
+    undo: 'Deshacer',
+    delete: 'Eliminar',
+    continue: 'Continuar',
+    translating: 'Traduciendo…',
+    poweredByGoogle: 'Con la tecnología de Google Translate',
+    startSpeaking: 'Empezar a hablar en {{language}}',
+    stopSpeaking: 'Detener y traducir',
+  },
+  type: {
+    label: 'Escriba en {{language}}',
+    characters: '{{used}} de {{max}} caracteres',
+    translate: 'Traducir',
+    translateWithGoogle: 'Traducir con Google',
+    empty: 'Su traducción aparecerá aquí.',
+  },
+  phrases: {
+    title: 'Frases',
+    saved: 'Guardadas',
+    recent: 'Recientes',
+    search: 'Buscar frases',
+    emptySaved: 'Aún no hay frases guardadas. Traduzca una frase y toque Guardar.',
+    emptyRecent: 'Aún no hay nada. Aquí aparecerán sus últimas traducciones.',
+    historyOff: 'El historial está desactivado. Puede activarlo en Ajustes.',
+    noMatches: 'Ninguna frase coincide con «{{query}}».',
+    clearHistory: 'Borrar historial',
+    clearTitle: '¿Borrar el historial?',
+    clearMessage: 'Se eliminarán de este teléfono sus traducciones recientes. Las frases guardadas se conservan.',
+    deleted: 'Frase eliminada',
+    openHint: 'Abre esta frase en Escribir',
+  },
+  mobileData: {
+    title: '¿Usar datos móviles?',
+    message: 'Los idiomas ocupan unos 30 MB. También puede esperar a tener wifi.',
+    confirm: 'Usar datos móviles',
+  },
+  error: {
+    mic_denied: {
+      message: 'VozPuente no puede usar el micrófono. Permítalo en los ajustes del teléfono.',
+      action: 'Abrir ajustes',
+    },
+    speech_unavailable: {
+      message: 'Este teléfono no puede reconocer la voz sin conexión en este momento. Puede escribir.',
+      action: 'Escribir',
+    },
+    speech_language_missing: {
+      message: 'Este teléfono aún no tiene reconocimiento de voz sin conexión para este idioma.',
+      action: 'Obtener el idioma',
+    },
+    translation_language_missing: {
+      message: 'Descargue los idiomas una vez para traducir sin conexión.',
+      action: 'Descargar',
+    },
+    offline: {
+      message: 'No tiene conexión. Para descargar un idioma necesita internet una vez.',
+      action: 'Reintentar',
+    },
+    needs_wifi: {
+      message: 'No está conectado a una red wifi. La descarga ocupa unos 30 MB.',
+      action: 'Usar datos móviles',
+    },
+    low_storage: {
+      message: 'No hay espacio suficiente. Libere unos 150 MB e inténtelo de nuevo.',
+      action: 'Reintentar',
+    },
+    download_failed: { message: 'La descarga no terminó.', action: 'Reintentar' },
+    no_speech: {
+      message: 'No escuchamos nada. Toque el micrófono e inténtelo de nuevo.',
+      action: 'Reintentar',
+    },
+    interrupted: { message: 'Se interrumpió la escucha.', action: 'Reintentar' },
+    translation_failed: { message: 'No se pudo traducir. Sus palabras siguen aquí.', action: 'Reintentar' },
+    voice_missing: {
+      message: 'Este teléfono no tiene una voz sin conexión en {{language}}.',
+      action: 'Agregar una voz',
+    },
+    cancelled: { message: 'Cancelado.', action: 'Reintentar' },
+    unknown: { message: 'Algo salió mal.', action: 'Reintentar' },
+  },
+};
