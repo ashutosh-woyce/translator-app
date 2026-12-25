@@ -25,12 +25,15 @@ function check(email: string, password: string): Problem | undefined {
   return password ? undefined : 'password_missing';
 }
 
+/** From this window height, the app's name still fits above the form while the keyboard is open. */
+const ROOM_FOR_NAME = 760;
+
 export function LoginScreen() {
   const t = useT();
   const { colors, spacing } = useTheme();
   const { height } = useWindowDimensions();
   const short = useShortScreen();
-  const typing = useKeyboardOpen(); // the form then gets the room of the logo
+  const typing = useKeyboardOpen(); // the header then shrinks, so that the whole form stays in view
   const insets = useSafeAreaInsets();
   const logIn = useSession(session => session.logIn);
   const ended = useSession(session => session.ended);
@@ -77,15 +80,16 @@ export function LoginScreen() {
           <View
             style={[
               styles.hero,
-              { paddingTop: insets.top + (typing ? 12 : Math.min(height * 0.05, 64)) },
-              (typing || short) && styles.heroShort,
+              { paddingTop: insets.top + (typing ? 10 : Math.min(height * 0.05, 64)) },
+              short && styles.heroShort,
+              typing && styles.heroTyping,
             ]}
           >
-            <Arches />
-            {!typing && (
+            {!typing && <Arches />}
+            {(!typing || height >= ROOM_FOR_NAME) && (
               <>
-                <Logo size={short ? 60 : 96} bare />
-                <Text maxFontSizeMultiplier={1.4} style={styles.name}>
+                <Logo size={typing ? 38 : short ? 60 : 96} bare />
+                <Text maxFontSizeMultiplier={typing ? 1.2 : 1.4} style={[styles.name, typing && styles.nameTyping]}>
                   VozPuente
                 </Text>
               </>
@@ -159,14 +163,16 @@ export function LoginScreen() {
             </Card>
           </View>
 
-          <View style={styles.footer}>
-            <Txt size="label" color="textSecondary" style={styles.footerText}>
-              {`© ${new Date().getFullYear()} ${OWNER}`}
-            </Txt>
-            <Txt size="label" color="textSecondary" style={styles.footerText} selectable>
-              {OWNER_EMAIL}
-            </Txt>
-          </View>
+          {!typing && (
+            <View style={styles.footer}>
+              <Txt size="label" color="textSecondary" style={styles.footerText}>
+                {`© ${new Date().getFullYear()} ${OWNER}`}
+              </Txt>
+              <Txt size="label" color="textSecondary" style={styles.footerText} selectable>
+                {OWNER_EMAIL}
+              </Txt>
+            </View>
+          )}
         </ScrollView>
       </KeyboardSpace>
       {/* Keeps the clock and battery readable when the form scrolls. */}
@@ -208,9 +214,11 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   heroShort: { gap: 4, paddingBottom: 68 },
+  heroTyping: { flexDirection: 'row', justifyContent: 'center', gap: 10, paddingBottom: 74 },
   statusBar: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: '#14202B' },
   arches: { ...StyleSheet.absoluteFill },
   name: { color: '#FFFFFF', fontSize: 32, fontWeight: '700', letterSpacing: -0.6 },
+  nameTyping: { fontSize: 22, letterSpacing: -0.4 },
   form: { marginTop: -56, width: '100%', maxWidth: 520, alignSelf: 'center' },
   card: { gap: 16, padding: 20 },
   cardShort: { gap: 12, padding: 16 },
