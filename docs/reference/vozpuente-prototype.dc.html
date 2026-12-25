@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VozPuente translator</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+textarea{font:inherit;color:inherit}
+a{color:#1F4FD1}a:hover{color:#173B9C}
+</style>
+</helmet>
+<div style="{{ rootStyle }}">
+
+  <header style="display:flex;align-items:center;justify-content:space-between;padding:48px 20px 12px">
+    <h1 style="{{ titleStyle }}">{{ title }}</h1>
+    <button aria-label="Settings" onClick="{{ goSettings }}" style="{{ iconBtn }}">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14202B" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path><circle cx="16" cy="7" r="2.4"></circle><circle cx="8" cy="17" r="2.4"></circle></svg>
+    </button>
+  </header>
+
+  <sc-if value="{{ showDirection }}" hint-placeholder-val="{{ true }}">
+    <div style="{{ switchStyle }}">
+      <div style="flex:1;text-align:center;font-weight:600;color:{{ fromColor }}">{{ fromName }}</div>
+      <button aria-label="Swap languages" onClick="{{ swap }}" style="{{ swapBtn }}">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"></path></svg>
+      </button>
+      <div style="flex:1;text-align:center;font-weight:600;color:{{ toColor }}">{{ toName }}</div>
+    </div>
+  </sc-if>
+
+  <main style="flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:14px 20px;overflow-y:auto">
+
+    <sc-if value="{{ isTalk }}" hint-placeholder-val="{{ true }}">
+      <section style="{{ card }}">
+        <div style="font-size:13px;font-weight:600;color:#55606E">You said · {{ fromName }}</div>
+        <p style="margin:8px 0 0;font-size:21px;line-height:1.35">{{ source }}</p>
+      </section>
+      <section style="{{ resultCard }}">
+        <div style="font-size:13px;font-weight:600;color:{{ toColor }}">{{ toName }}</div>
+        <p style="margin:8px 0 14px;font-size:27px;line-height:1.3;font-weight:600">{{ target }}</p>
+        <div style="display:flex;gap:10px">
+          <button onClick="{{ play }}" style="{{ primaryBtn }}">{{ playLabel }}</button>
+          <button onClick="{{ copy }}" style="{{ ghostBtn }}">{{ copyLabel }}</button>
+          <button onClick="{{ save }}" style="{{ ghostBtn }}">{{ saveLabel }}</button>
+        </div>
+      </section>
+      <div style="flex:1"></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+        <button aria-label="Start speaking" onClick="{{ listen }}" style="{{ micBtn }}">
+          <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>
+        </button>
+        <div style="font-size:15px;color:#55606E">Tap and speak {{ fromName }}</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isListening }}" hint-placeholder-val="{{ false }}">
+      <section style="{{ card }}">
+        <div style="font-size:13px;font-weight:600;color:{{ fromColor }}">Listening · {{ fromName }}</div>
+        <p style="margin:12px 0 0;font-size:26px;line-height:1.35">{{ partial }}</p>
+      </section>
+      <section style="{{ resultCard }}">
+        <div style="font-size:13px;font-weight:600;color:{{ toColor }}">{{ toName }} · live</div>
+        <p style="margin:8px 0 0;font-size:24px;line-height:1.3;color:#55606E">{{ partialOut }}</p>
+      </section>
+      <div style="flex:1"></div>
+      <div aria-hidden="true" style="display:flex;justify-content:center;align-items:center;gap:6px;height:56px">
+        <sc-for list="{{ bars }}" as="b" hint-placeholder-count="11">
+          <div style="width:6px;border-radius:3px;background:{{ fromColor }};height:{{ b.h }}px"></div>
+        </sc-for>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+        <button aria-label="Stop and translate" onClick="{{ stop }}" style="{{ micBtn }}">
+          <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="#FFFFFF"><rect x="5" y="5" width="14" height="14" rx="3"></rect></svg>
+        </button>
+        <div style="font-size:15px;color:#55606E">Tap when you finish</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isType }}" hint-placeholder-val="{{ false }}">
+      <section style="{{ card }}">
+        <label for="src" style="font-size:13px;font-weight:600;color:#55606E">Type in {{ fromName }}</label>
+        <textarea id="src" rows="4" value="{{ draft }}" onChange="{{ typing }}" style="display:block;width:100%;box-sizing:border-box;margin-top:8px;border:0;background:transparent;resize:none;font-size:21px;line-height:1.35;outline-color:#1F4FD1"></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:13px;color:#55606E">{{ count }} characters</span>
+          <button onClick="{{ clear }}" style="{{ ghostBtn }}">Clear</button>
+        </div>
+      </section>
+      <div style="display:flex;gap:8px;overflow-x:auto;flex:none;scrollbar-width:none">
+        <sc-for list="{{ samples }}" as="x" hint-placeholder-count="3">
+          <button onClick="{{ x.use }}" style="flex:none;min-height:44px;padding:0 14px;border-radius:22px;background:#E6E9EF;font-size:14px">{{ x.text }}</button>
+        </sc-for>
+      </div>
+      <button onClick="{{ translate }}" style="{{ wideBtn }}">Translate</button>
+      <section style="{{ resultCard }}">
+        <div style="font-size:13px;font-weight:600;color:{{ toColor }}">{{ toName }}</div>
+        <p style="margin:8px 0 14px;font-size:24px;line-height:1.3;font-weight:600">{{ typedOut }}</p>
+        <div style="display:flex;gap:10px">
+          <button onClick="{{ playTyped }}" style="{{ primaryBtn }}">{{ typedPlayLabel }}</button>
+          <button onClick="{{ copyTyped }}" style="{{ ghostBtn }}">{{ typedCopyLabel }}</button>
+          <button onClick="{{ saveTyped }}" style="{{ ghostBtn }}">{{ typedSaveLabel }}</button>
+        </div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ isChat }}" hint-placeholder-val="{{ false }}">
+      <section style="{{ chatTop }}">
+        <div style="transform:rotate(180deg);height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center">
+          <div style="font-size:13px;font-weight:600;color:#A8430E">Español</div>
+          <p style="margin:0;font-size:24px;line-height:1.3;font-weight:600">{{ chatEs }}</p>
+          <button onClick="{{ chatSpeakEs }}" style="{{ esBtn }}">{{ esLabel }}</button>
+        </div>
+      </section>
+      <section style="{{ chatBottom }}">
+        <div style="font-size:13px;font-weight:600;color:#1F4FD1">English</div>
+        <p style="margin:0;font-size:24px;line-height:1.3;font-weight:600">{{ chatEn }}</p>
+        <button onClick="{{ chatSpeakEn }}" style="{{ enBtn }}">{{ enLabel }}</button>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ isSaved }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;gap:8px">
+        <button onClick="{{ showSaved }}" style="{{ savedChip }}">Saved</button>
+        <button onClick="{{ showRecent }}" style="{{ recentChip }}">Recent</button>
+      </div>
+      <sc-if value="{{ noPhrases }}" hint-placeholder-val="{{ false }}">
+        <p style="margin:0;font-size:16px;color:#55606E">Nothing here yet. Translate a phrase, then tap Save.</p>
+      </sc-if>
+      <sc-for list="{{ phrases }}" as="p" hint-placeholder-count="4">
+        <button onClick="{{ p.open }}" style="{{ rowStyle }}">
+          <span style="display:block;font-size:15px;color:#55606E">{{ p.en }}</span>
+          <span style="display:block;margin-top:4px;font-size:18px;font-weight:600">{{ p.es }}</span>
+        </button>
+      </sc-for>
+    </sc-if>
+
+    <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+      <div style="font-size:13px;font-weight:600;color:#55606E">Spanish voice</div>
+      <sc-for list="{{ voices }}" as="v" hint-placeholder-count="3">
+        <button onClick="{{ v.pick }}" aria-pressed="{{ v.on }}" style="{{ v.style }}"><span>{{ v.label }}</span><span style="color:#1F4FD1;font-weight:700">{{ v.mark }}</span></button>
+      </sc-for>
+      <div style="font-size:13px;font-weight:600;color:#55606E;margin-top:8px">Playback</div>
+      <button onClick="{{ toggleSlow }}" style="{{ rowFlex }}"><span>Speak slowly</span><span style="{{ slowPill }}">{{ slowText }}</span></button>
+      <button onClick="{{ toggleAuto }}" style="{{ rowFlex }}"><span>Play translation automatically</span><span style="{{ autoPill }}">{{ autoText }}</span></button>
+      <button onClick="{{ toggleKeep }}" style="{{ rowFlex }}"><span>Save history on this phone</span><span style="{{ keepPill }}">{{ keepText }}</span></button>
+      <button onClick="{{ goTalk }}" style="{{ wideBtn }}">Done</button>
+    </sc-if>
+  </main>
+
+  <nav aria-label="Main" style="{{ navStyle }}">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+      <button onClick="{{ t.go }}" style="flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:{{ t.color }}">
+        <span style="{{ t.pill }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ t.d }}"></path></svg></span>
+        <span style="font-size:12px;font-weight:600">{{ t.label }}</span>
+      </button>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"platform":{"editor":"enum","options":["ios","android"],"default":"ios"},"screen":{"editor":null},"startDir":{"editor":null},"$preview":{"width":390,"height":844}}'>
+const SPOKEN = {
+ en: [['Where is the nearest train station?', '¿Dónde está la estación de tren más cercana?'], ['I have an appointment at three o\'clock.', 'Tengo una cita a las tres.'], ['How much does this cost?', '¿Cuánto cuesta esto?'], ['Can you help me, please?', '¿Me puede ayudar, por favor?']],
+ es: [['La estación está a dos cuadras.', 'The station is two blocks away.'], ['Tengo una cita a las tres.', 'I have an appointment at three o\'clock.'], ['¿Cuánto cuesta esto?', 'How much does this cost?'], ['¿Me puede ayudar, por favor?', 'Can you help me, please?']]
+};
+const CHAT = [
+ { who: 'en', en: 'Can you help me, please?', es: '¿Me puede ayudar, por favor?' },
+ { who: 'es', en: 'Sure, what do you need?', es: 'Claro, ¿qué necesita?' },
+ { who: 'en', en: 'Where is the train station?', es: '¿Dónde está la estación de tren?' },
+ { who: 'es', en: 'It is two blocks away.', es: 'Está a dos cuadras.' }
+];
+const SAVED = [['Can you help me, please?', '¿Me puede ayudar, por favor?'], ['How much does this cost?', '¿Cuánto cuesta esto?']];
+const RECENT = [['The station is two blocks away.', 'La estación está a dos cuadras.']];
+const norm = (x) => x.trim().toLowerCase().replace(/\u2019/g, "'").replace(/[¿?.!¡]/g, '');
+const lookup = (text, rev) => {
+ const hit = SPOKEN.en.map(([a, b]) => [a, b]).find((p) => norm(p[rev ? 1 : 0]) === norm(text));
+ if (hit) return hit[rev ? 0 : 1];
+ const other = SPOKEN[rev ? 'es' : 'en'].find((p) => norm(p[0]) === norm(text));
+ return other ? other[1] : null;
+};
+class Component extends DCLogic {
+componentWillUnmount() { this.stopAll(); }
+isRev() { return (this.state || {}).rev ?? (this.props.startDir === 'es'); }
+stopAll() {
+ clearInterval(this.tick); clearTimeout(this.wait); clearTimeout(this.done);
+ try { window.speechSynthesis.cancel(); } catch (e) {}
+}
+speak(text, lang, key) {
+ const s = this.state || {};
+ const code = lang === 'en' ? 'en-US' : ({ mx: 'es-MX', us: 'es-US', es: 'es-ES' })[s.voice ?? 'mx'];
+ clearTimeout(this.done);
+ this.setState({ playing: key });
+ const end = () => { clearTimeout(this.done); this.setState({ playing: null }); };
+ try {
+  const synth = window.speechSynthesis;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = code;
+  const v = synth.getVoices().find((x) => x.lang.replace('_', '-') === code);
+  if (v) u.voice = v;
+  u.rate = s.slow ? 0.7 : 1;
+  u.onend = end;
+  synth.speak(u);
+ } catch (e) {}
+ this.done = setTimeout(end, 1500 + text.length * (s.slow ? 120 : 80));
+}
+record(en, es) {
+ this.setState((st) => {
+  if (!(st.keep ?? true)) return {};
+  const old = st.recent ?? RECENT;
+  return { recent: [[en, es], ...old.filter((x) => x[0] !== en)].slice(0, 5) };
+ });
+}
+listen() {
+ this.stopAll();
+ const s = this.state || {};
+ const list = SPOKEN[this.isRev() ? 'es' : 'en'];
+ const next = ((s.idx ?? 0) + 1) % list.length;
+ this.setState({ tab: 'listening', next, words: 1, playing: null });
+ this.tick = setInterval(() => {
+  const st = this.state;
+  if (st.words > list[next][0].split(' ').length + 2) this.finish();
+  else this.setState({ words: st.words + 1 });
+ }, 380);
+}
+finish() {
+ clearInterval(this.tick);
+ const s = this.state || {};
+ const rev = this.isRev();
+ const list = SPOKEN[rev ? 'es' : 'en'];
+ const idx = s.next ?? 0;
+ const [src, out] = list[idx % list.length];
+ this.setState({ tab: 'talk', idx, words: null, copied: null });
+ this.record(rev ? out : src, rev ? src : out);
+ if (s.auto ?? true) this.speak(out, rev ? 'en' : 'es', 'talk');
+}
+chatTap(side) {
+ this.stopAll();
+ const at = (this.state || {}).line ?? 0;
+ let line = (at + 1) % CHAT.length;
+ while (CHAT[line].who !== side) line = (line + 1) % CHAT.length;
+ this.setState({ hearing: side, playing: null });
+ this.wait = setTimeout(() => {
+  this.setState({ hearing: null, line });
+  const s = this.state;
+  if (s.auto ?? true) this.speak(side === 'en' ? CHAT[line].es : CHAT[line].en, side === 'en' ? 'es' : 'en', 'chat');
+ }, 1600);
+}
+renderVals() {
+const s = this.state || {};
+const and = this.props.platform === 'android';
+const tab = s.tab ?? this.props.screen ?? 'talk';
+const rev = s.rev ?? (this.props.startDir === 'es');
+const EN = '#1F4FD1', ES = '#A8430E';
+const from = rev ? 'Spanish' : 'English', to = rev ? 'English' : 'Spanish';
+const fromColor = rev ? ES : EN, toColor = rev ? EN : ES;
+const spoken = SPOKEN[rev ? 'es' : 'en'];
+const [source, target] = spoken[(s.idx ?? 0) % spoken.length];
+const set = (o) => this.setState(o);
+const go = (t) => () => { this.stopAll(); set({ tab: t, playing: null, copied: null, hearing: null, words: null }); };
+
+const draft = s.draft ?? (rev ? '¿Me puede ayudar, por favor?' : 'I have an appointment at three o\'clock.');
+const sent = s.sent ?? draft;
+const found = lookup(sent, rev);
+const typedOut = found ?? (sent.trim() ? 'Demo knows the sample phrases only. The live app will translate any text.' : '');
+const samples = SPOKEN[rev ? 'es' : 'en'].map(([text]) => ({ text, use: () => set({ draft: text, sent: '' }) }));
+
+const saved = s.savedList ?? SAVED;
+const pair = (a, b) => (rev ? [b, a] : [a, b]);
+const has = (p) => saved.some((x) => x[0] === p[0]);
+const toggleSave = (p) => () => set({ savedList: has(p) ? saved.filter((x) => x[0] !== p[0]) : [p, ...saved] });
+const copyText = (text, key) => () => { try { navigator.clipboard.writeText(text).catch(() => {}); } catch (e) {} set({ copied: key }); };
+const outLang = rev ? 'en' : 'es';
+
+const nShown = s.words;
+const full = spoken[(s.next ?? 0) % spoken.length];
+const partialOf = (text, n) => { const w = text.split(' '); return n >= w.length ? text : w.slice(0, n).join(' ') + '…'; };
+
+const base = and ? "'Roboto', system-ui, sans-serif" : "-apple-system, 'Inter', system-ui, sans-serif";
+const radius = and ? 16 : 22;
+const soft = and ? 'none' : '0 8px 24px rgba(20,32,43,0.07)';
+const card = `background:${and ? '#E9EEF8' : '#FFFFFF'};border-radius:${radius}px;padding:18px;box-shadow:${soft}`;
+const resultCard = `background:${and ? '#FFFFFF' : '#FFFFFF'};border-radius:${radius}px;padding:18px;box-shadow:${soft};border:${and ? '1px solid #C9D0DC' : '1px solid transparent'}`;
+const btnR = and ? 22 : 14;
+const primaryBtn = `min-height:44px;padding:0 20px;border-radius:${btnR}px;background:${toColor};color:#FFFFFF;font-weight:600;font-size:15px`;
+const ghostBtn = `min-height:44px;padding:0 16px;border-radius:${btnR}px;background:#E6E9EF;font-weight:600;font-size:15px`;
+const row = `display:block;width:100%;text-align:left;background:#FFFFFF;border-radius:${and ? 12 : 16}px;padding:14px 16px;box-shadow:${soft};border:${and ? '1px solid #C9D0DC' : '0'}`;
+const rowFlex = `display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;min-height:52px;padding:8px 16px;background:#FFFFFF;border-radius:${and ? 12 : 16}px;font-size:16px`;
+const pill = (on) => `flex:none;min-width:52px;text-align:center;padding:6px 0;border-radius:14px;font-size:13px;font-weight:700;background:${on ? EN : '#E6E9EF'};color:${on ? '#FFFFFF' : '#14202B'}`;
+const chip = (on) => `min-height:44px;padding:0 20px;border-radius:${and ? 10 : 22}px;font-weight:600;background:${on ? '#14202B' : '#E6E9EF'};color:${on ? '#FFFFFF' : '#14202B'}`;
+
+const slow = !!s.slow, auto = s.auto ?? true, keep = s.keep ?? true;
+const voice = s.voice ?? 'mx';
+const voices = [['mx','Latin American (Mexico)'],['us','United States Spanish'],['es','Spain']].map(([id,label]) => ({ label, on: voice === id, mark: voice === id ? '✓' : '', style: rowFlex, pick: () => set({ voice: id }) }));
+
+const savedView = s.view !== 'recent';
+const list = savedView ? saved : (s.recent ?? RECENT);
+const phrases = list.map(([en,es]) => ({ en, es, open: () => { this.stopAll(); set({ tab: 'type', draft: rev ? es : en, sent: rev ? es : en, playing: null, copied: null }); } }));
+
+const icons = {
+ talk: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
+ type: 'M4 6h16M4 12h16M4 18h10',
+ chat: 'M4 5h11v8H9l-5 4zM15 9h5v10l-4-3h-5v-3',
+ saved: 'M6 4h12v16l-6-4-6 4z'
+};
+const active = tab === 'listening' ? 'talk' : tab;
+const tabs = [['talk','Speak'],['type','Type'],['chat','Face to face'],['saved','Saved']].map(([id,label]) => ({
+ label, d: icons[id], go: go(id),
+ color: active === id ? (and ? '#14202B' : EN) : '#55606E',
+ pill: and ? `display:flex;justify-content:center;width:60px;padding:4px 0;border-radius:16px;background:${active === id ? '#D3DEF8' : 'transparent'}` : 'display:flex'
+}));
+
+const line = CHAT[s.line ?? 0];
+return {
+ rootStyle: `width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:${and ? '#F7F8FC' : '#F2F3F6'};color:#14202B;font-family:${base}`,
+ titleStyle: and ? 'margin:0;font-size:22px;font-weight:500' : 'margin:0;font-size:30px;font-weight:700;letter-spacing:-0.02em',
+ title: tab === 'settings' ? 'Settings' : tab === 'saved' ? 'Phrases' : 'VozPuente',
+ iconBtn: `width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:${and ? 22 : 14}px;background:${and ? 'transparent' : '#FFFFFF'}`,
+ showDirection: ['talk','listening','type'].includes(tab),
+ switchStyle: `display:flex;align-items:center;margin:0 20px;padding:6px;border-radius:${and ? 28 : 18}px;background:#FFFFFF;border:${and ? '1px solid #C9D0DC' : '1px solid transparent'}`,
+ swapBtn: `width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:#14202B;border-radius:${and ? 22 : 13}px`,
+ isTalk: tab === 'talk', isListening: tab === 'listening', isType: tab === 'type', isChat: tab === 'chat', isSaved: tab === 'saved', isSettings: tab === 'settings',
+ fromName: from, toName: to, fromColor, toColor, source, target, card, resultCard, primaryBtn, ghostBtn, samples,
+ wideBtn: `min-height:52px;width:100%;border-radius:${and ? 26 : 16}px;background:#14202B;color:#FFFFFF;font-weight:600;font-size:17px`,
+ micBtn: `width:88px;height:88px;display:flex;align-items:center;justify-content:center;border-radius:${and ? 28 : 44}px;background:${fromColor};box-shadow:0 10px 24px rgba(20,32,43,0.22)`,
+ playLabel: s.playing === 'talk' ? 'Playing…' : 'Play', copyLabel: s.copied === 'talk' ? 'Copied' : 'Copy', saveLabel: has(pair(source, target)) ? 'Saved' : 'Save',
+ play: () => this.speak(target, outLang, 'talk'), copy: copyText(target, 'talk'), save: toggleSave(pair(source, target)),
+ typedPlayLabel: s.playing === 'type' ? 'Playing…' : 'Play', typedCopyLabel: s.copied === 'type' ? 'Copied' : 'Copy', typedSaveLabel: found && has(pair(sent.trim(), found)) ? 'Saved' : 'Save',
+ playTyped: () => { if (found) this.speak(found, outLang, 'type'); }, copyTyped: () => { if (found) copyText(found, 'type')(); }, saveTyped: () => { if (found) toggleSave(pair(sent.trim(), found))(); },
+ swap: () => { this.stopAll(); set({ rev: !rev, idx: 0, tab: tab === 'listening' ? 'talk' : tab, draft: found ?? undefined, sent: undefined, playing: null, copied: null }); },
+ listen: () => this.listen(), stop: () => this.finish(),
+ partial: nShown ? partialOf(full[0], nShown) : (rev ? 'La estación está a…' : 'Where is the nearest train…'),
+ partialOut: nShown ? (nShown > 2 ? partialOf(full[1], nShown - 2) : '…') : (rev ? 'The station is…' : '¿Dónde está la estación de tren…'),
+ bars: [14,26,40,22,48,32,52,28,42,20,12].map((h, i) => ({ h: nShown ? 12 + ((h + nShown * 13 + i * 7) % 44) : h })),
+ draft, count: draft.length, typedOut,
+ typing: (e) => set({ draft: e.target.value, sent: '' }),
+ translate: () => {
+  set({ sent: draft, copied: null });
+  const out = lookup(draft, rev);
+  if (!out) return;
+  this.record(...pair(draft.trim(), out));
+  if (s.auto ?? true) this.speak(out, outLang, 'type');
+ },
+ clear: () => set({ draft: '', sent: '' }),
+ chatTop: `flex:1;min-height:0;box-sizing:border-box;background:#FBEDE4;border-radius:${radius}px;padding:18px`,
+ chatBottom: `flex:1;min-height:0;box-sizing:border-box;background:#E7EDFB;border-radius:${radius}px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center`,
+ chatEs: s.hearing === 'es' ? 'Escuchando…' : s.hearing === 'en' ? '…' : line.es,
+ chatEn: s.hearing === 'en' ? 'Listening…' : s.hearing === 'es' ? '…' : line.en,
+ esBtn: `min-height:48px;padding:0 24px;border-radius:24px;background:${ES};color:#FFFFFF;font-weight:600`,
+ enBtn: `min-height:48px;padding:0 24px;border-radius:24px;background:${EN};color:#FFFFFF;font-weight:600`,
+ esLabel: 'Toque para hablar', enLabel: 'Tap to speak',
+ chatSpeakEs: () => this.chatTap('es'), chatSpeakEn: () => this.chatTap('en'),
+ showSaved: () => set({ view: 'saved' }), showRecent: () => set({ view: 'recent' }),
+ savedChip: chip(savedView), recentChip: chip(!savedView), rowStyle: row, phrases, noPhrases: phrases.length === 0,
+ voices, rowFlex,
+ slowPill: pill(slow), autoPill: pill(auto), keepPill: pill(keep),
+ slowText: slow ? 'On' : 'Off', autoText: auto ? 'On' : 'Off', keepText: keep ? 'On' : 'Off',
+ toggleSlow: () => set({ slow: !slow }), toggleAuto: () => set({ auto: !auto }), toggleKeep: () => set({ keep: !keep }),
+ goSettings: go('settings'), goTalk: go('talk'),
+ navStyle: `display:flex;padding:${and ? '8px 8px 16px' : '8px 8px 24px'};background:${and ? '#EAEEF7' : '#FFFFFF'};border-top:${and ? '0' : '1px solid #DADDE3'}`,
+ tabs
+};
+}
+}
+</script>
+</body>
+</html>
