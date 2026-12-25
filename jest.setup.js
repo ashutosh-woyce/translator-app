@@ -10,3 +10,5 @@ jest.mock('react-native-localize', () => ({
 }));
 // MMKV uses its own in-memory storage under Jest, but still imports the native bridge.
 jest.mock('react-native-nitro-modules', () => ({ NitroModules: {} }));
+jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
+require('react-native-gesture-handler/jestSetup');

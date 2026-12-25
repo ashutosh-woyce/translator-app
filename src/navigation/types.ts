@@ -1,0 +1,21 @@
+import type { NavigatorScreenParams } from '@react-navigation/native';
+
+export type TabParams = {
+  Speak: undefined;
+  /** With a phrase, opens it in the current direction. */
+  Type: { phrase?: { en: string; es: string } } | undefined;
+  FaceToFace: undefined;
+  Saved: undefined;
+};
+
+export type RootParams = {
+  Tabs: NavigatorScreenParams<TabParams> | undefined;
+  Settings: undefined;
+};
+
+declare global {
+  // Types useNavigation() everywhere, as React Navigation documents.
+  namespace ReactNavigation {
+    interface RootParamList extends RootParams {}
+  }
+}

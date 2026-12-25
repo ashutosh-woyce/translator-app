@@ -21,6 +21,7 @@ export const es: Strings = {
     delete: 'Eliminar',
     continue: 'Continuar',
     translating: 'Traduciendo…',
+    downloading: 'Descargando idiomas…',
     poweredByGoogle: 'Con la tecnología de Google Translate',
     startSpeaking: 'Empezar a hablar en {{language}}',
     stopSpeaking: 'Detener y traducir',
@@ -46,6 +47,12 @@ export const es: Strings = {
     clearMessage: 'Se eliminarán de este teléfono sus traducciones recientes. Las frases guardadas se conservan.',
     deleted: 'Frase eliminada',
     openHint: 'Abre esta frase en Escribir',
+  },
+  voiceHelp: {
+    title: 'Agregar una voz en {{language}}',
+    ios: 'En la app Ajustes, abra Accesibilidad, luego Contenido leído (o Leer y hablar) y Voces. Descargue una voz en {{language}}.',
+    android: 'En los ajustes del teléfono, busque «Texto a voz» e instale una voz en {{language}}.',
+    ok: 'Aceptar',
   },
   mobileData: {
     title: '¿Usar datos móviles?',

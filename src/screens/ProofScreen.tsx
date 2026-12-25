@@ -1,14 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppError } from '../api/errors';
-import { createPlaybackApi } from '../api/playback';
-import { createSpeechApi } from '../api/speech';
-import NativePlayback from '../api/specs/NativePlayback';
-import NativeSpeech from '../api/specs/NativeSpeech';
-import NativeTranslator from '../api/specs/NativeTranslator';
-import { createTranslatorApi } from '../api/translator';
 import type { Lang, SpeechLocale } from '../api/types';
+import { useServices } from '../services/appServices';
 
 /** Temporary: exercises each native module by hand. Removed in Task 11. */
 export function ProofScreen() {
@@ -17,14 +12,7 @@ export function ProofScreen() {
   const [heard, setHeard] = useState('');
   const [level, setLevel] = useState(0);
   const counter = useRef(0);
-  const api = useMemo(
-    () => ({
-      speech: createSpeechApi(NativeSpeech!),
-      translator: createTranslatorApi(NativeTranslator!),
-      playback: createPlaybackApi(NativePlayback!),
-    }),
-    [],
-  );
+  const api = useServices();
   const to: Lang = from === 'en' ? 'es' : 'en';
   const localesOf = (lang: Lang): SpeechLocale[] => (lang === 'en' ? ['en-US'] : ['es-MX', 'es-US', 'es-ES']);
   /** The first installed variant, or else the first that can be obtained. */

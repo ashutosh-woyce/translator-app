@@ -19,6 +19,7 @@ export const en = {
     delete: 'Delete',
     continue: 'Continue',
     translating: 'Translating…',
+    downloading: 'Downloading languages…',
     poweredByGoogle: 'Powered by Google Translate',
     startSpeaking: 'Start speaking {{language}}',
     stopSpeaking: 'Stop and translate',
@@ -44,6 +45,12 @@ export const en = {
     clearMessage: 'This deletes your recent translations from this phone. Saved phrases stay.',
     deleted: 'Phrase deleted',
     openHint: 'Opens this phrase in Type',
+  },
+  voiceHelp: {
+    title: 'Add a voice for {{language}}',
+    ios: 'In the Settings app, open Accessibility, then Spoken Content (or Read & Speak), then Voices. Download a voice for {{language}}.',
+    android: 'In your phone’s settings, search for “Text-to-speech” and install a voice for {{language}}.',
+    ok: 'OK',
   },
   mobileData: {
     title: 'Use mobile data?',

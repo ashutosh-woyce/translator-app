@@ -1,22 +1,38 @@
-import React from 'react';
-import { StatusBar, StyleSheet, Text } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import NativeSpeech from './src/api/specs/NativeSpeech';
-import { ProofScreen } from './src/screens/ProofScreen';
+import React, { useState } from 'react';
+import { StatusBar, StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { setAppLanguage } from './src/localization';
+import { RootNavigator } from './src/navigation/RootNavigator';
+import { AppServicesProvider } from './src/services/appServices';
+import { createNativeServices } from './src/services/nativeServices';
+import { useSettings } from './src/store/settings';
+import { ThemeProvider, useTheme } from './src/theme/ThemeProvider';
+
+setAppLanguage(useSettings.getState().appLanguage);
+useSettings.subscribe((now, before) => {
+  if (now.appLanguage !== before.appLanguage) setAppLanguage(now.appLanguage);
+});
+
+function ThemedStatusBar() {
+  return <StatusBar barStyle={useTheme().isDark ? 'light-content' : 'dark-content'} />;
+}
 
 export default function App() {
+  const preference = useSettings(settings => settings.theme);
+  const [services] = useState(createNativeServices);
   return (
-    <SafeAreaProvider>
-      <StatusBar />
-      <SafeAreaView style={styles.container}>
-        <Text style={styles.title}>VozPuente</Text>
-        {NativeSpeech ? <ProofScreen /> : null}
-      </SafeAreaView>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <SafeAreaProvider>
+        <ThemeProvider preference={preference}>
+          <AppServicesProvider services={services}>
+            <ThemedStatusBar />
+            <RootNavigator />
+          </AppServicesProvider>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20 },
-  title: { fontSize: 30, fontWeight: '700' },
-});
+const styles = StyleSheet.create({ root: { flex: 1 } });
