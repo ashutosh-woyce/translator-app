@@ -8,3 +8,7 @@
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
 # Add any project specific keep options here:
+
+# ML Kit creates these classes by name. Its own rule keeps the classes but not their constructors,
+# and without them a release build crashes as soon as it opens.
+-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }
