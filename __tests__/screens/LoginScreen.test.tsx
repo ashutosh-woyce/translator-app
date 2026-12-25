@@ -76,10 +76,11 @@ test('says why the last session ended', async () => {
   expect(screen.getByRole('alert')).toHaveTextContent(/session has ended/);
 });
 
-test('says which app this is', async () => {
+test('names the app and its owner', async () => {
   await renderScreen(LoginScreen);
   expect(screen.getByText('VozPuente')).toBeTruthy();
-  expect(screen.getByText('Offline English and Spanish translator')).toBeTruthy();
+  expect(screen.getByText(`© ${new Date().getFullYear()} Sourav Mukherjee`)).toBeTruthy();
+  expect(screen.getByText('sourav.techmail@gmail.com')).toBeTruthy();
 });
 
 test.each([
@@ -103,4 +104,10 @@ test('shows progress while logging in', async () => {
   expect(screen.getByRole('button', { name: 'Logging in…' })).toBeBusy();
   await act(async () => finish());
   expect(screen.getByRole('button', { name: 'Log in' })).not.toBeBusy();
+});
+
+test('hints at what each field needs', async () => {
+  await renderScreen(LoginScreen);
+  expect(screen.getByLabelText('Email').props.placeholder).toBe('name@example.com');
+  expect(screen.getByLabelText('Password').props.placeholder).toBe('Enter your password');
 });

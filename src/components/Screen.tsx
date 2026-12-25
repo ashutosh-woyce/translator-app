@@ -7,13 +7,13 @@ import { useTheme } from '../theme/ThemeProvider';
 export function Screen({
   header,
   scroll = false,
-  centered = false,
+  fill = false,
   children,
 }: {
   header?: ReactNode;
   scroll?: boolean;
-  /** With `scroll`: centers content shorter than the screen. */
-  centered?: boolean;
+  /** With `scroll`: stretches content shorter than the screen to its full height. */
+  fill?: boolean;
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
@@ -35,7 +35,7 @@ export function Screen({
         {header}
         {scroll ? (
           <ScrollView
-            contentContainerStyle={[padding, centered && styles.centered]}
+            contentContainerStyle={[padding, fill && styles.grow]}
             keyboardShouldPersistTaps="handled"
             automaticallyAdjustKeyboardInsets
           >
@@ -51,6 +51,6 @@ export function Screen({
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  centered: { flexGrow: 1, justifyContent: 'center' },
+  grow: { flexGrow: 1 },
   content: { flex: 1, width: '100%', maxWidth: 600, alignSelf: 'center' },
 });
