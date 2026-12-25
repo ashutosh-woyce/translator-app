@@ -37,10 +37,7 @@ export function PhrasesScreen() {
     return () => clearTimeout(timer);
   }, [deleted]);
 
-  const onOpen = useCallback(
-    ({ en, es }: Phrase) => navigation.navigate('Type', { phrase: { en, es } }),
-    [navigation],
-  );
+  const onOpen = useCallback(({ en, es }: Phrase) => navigation.navigate('Type', { phrase: { en, es } }), [navigation]);
   const onDelete = useCallback(
     ({ id }: Phrase) => {
       const phrase = remove(list, id);
@@ -100,6 +97,7 @@ export function PhrasesScreen() {
         data={shown}
         keyExtractor={phrase => phrase.id}
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
         renderItem={({ item }) => <PhraseRow phrase={item} onOpen={onOpen} onDelete={onDelete} />}
         ListEmptyComponent={<EmptyState icon="saved" message={emptyMessage()} />}
         ListFooterComponent={
@@ -128,7 +126,7 @@ export function PhrasesScreen() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row' },
+  row: { flexDirection: 'row', flexWrap: 'wrap' },
   search: { fontSize: 16, paddingHorizontal: 16, borderWidth: 1 },
   // The shadow of each row needs room at the sides.
   list: { flex: 1, marginHorizontal: -20 },

@@ -109,5 +109,5 @@ test('shows progress while logging in', async () => {
 test('hints at what each field needs', async () => {
   await renderScreen(LoginScreen);
   expect(screen.getByLabelText('Email').props.placeholder).toBe('name@example.com');
-  expect(screen.getByLabelText('Password').props.placeholder).toBe('Enter your password');
+  expect(screen.getByLabelText('Password').props.placeholder).toBe('Your password');
 });

@@ -49,6 +49,14 @@ export function SpeakScreen() {
 
   useKeepAwake(listening);
 
+  // Long sentences push the translation off small screens. While listening, the newest words stay in view.
+  const words = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const translationTop = useRef(0);
+  const follow = () => {
+    if (listening) words.current?.scrollToEnd({ animated: false });
+    else if (phase === 'result') words.current?.scrollTo({ y: translationTop.current });
+  };
+
   const pair = from === 'en' ? ([source, target] as const) : ([target, source] as const);
   const saved = usePhrases(phrases => phase === 'result' && phrases.isSaved(...pair));
   const toggleSaved = usePhrases(phrases => phrases.toggleSaved);
@@ -63,6 +71,8 @@ export function SpeakScreen() {
       }
     >
       <ScrollView
+        ref={words}
+        onContentSizeChange={follow}
         style={[styles.words, { marginHorizontal: -spacing.screen }]}
         contentContainerStyle={{ gap: spacing.gap, paddingHorizontal: spacing.screen, paddingBottom: spacing.gap }}
       >
@@ -103,21 +113,28 @@ export function SpeakScreen() {
           />
         )}
         {phase === 'result' && (
-          <ResultCard
-            lang={to}
-            text={target}
-            playing={playing}
-            saved={saved}
-            announce={!autoPlay}
-            onPlay={togglePlay}
-            onSave={() => toggleSaved(...pair)}
-          />
+          <View
+            onLayout={({ nativeEvent }) => {
+              translationTop.current = nativeEvent.layout.y;
+              follow();
+            }}
+          >
+            <ResultCard
+              lang={to}
+              text={target}
+              playing={playing}
+              saved={saved}
+              announce={!autoPlay}
+              onPlay={togglePlay}
+              onSave={() => toggleSaved(...pair)}
+            />
+          </View>
         )}
       </ScrollView>
       <View style={styles.controls}>
         {listening && <LevelBars onLevel={onLevel} lang={from} />}
         <MicButton lang={from} listening={listening} onPress={listening ? stop : () => start(from)} />
-        <Txt size="small" color="textSecondary" style={styles.caption}>
+        <Txt size="small" color="textSecondary" maxFontSizeMultiplier={1.4} style={styles.caption}>
           {listening ? t('speak.tapWhenDone') : t('speak.tapToSpeak', { language: names.from })}
         </Txt>
       </View>

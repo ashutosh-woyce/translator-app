@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StatusBar, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { setAppLanguage } from './src/localization';
@@ -8,16 +8,12 @@ import { AppServicesProvider } from './src/services/appServices';
 import { createNativeServices } from './src/services/nativeServices';
 import { useSession } from './src/store/session';
 import { useSettings } from './src/store/settings';
-import { ThemeProvider, useTheme } from './src/theme/ThemeProvider';
+import { ThemeProvider } from './src/theme/ThemeProvider';
 
 setAppLanguage(useSettings.getState().appLanguage);
 useSettings.subscribe((now, before) => {
   if (now.appLanguage !== before.appLanguage) setAppLanguage(now.appLanguage);
 });
-
-function ThemedStatusBar() {
-  return <StatusBar barStyle={useTheme().isDark ? 'light-content' : 'dark-content'} />;
-}
 
 export default function App() {
   const preference = useSettings(settings => settings.theme);
@@ -31,7 +27,6 @@ export default function App() {
       <SafeAreaProvider>
         <ThemeProvider preference={preference}>
           <AppServicesProvider services={services}>
-            <ThemedStatusBar />
             <RootNavigator />
           </AppServicesProvider>
         </ThemeProvider>

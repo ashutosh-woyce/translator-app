@@ -24,11 +24,12 @@ export function Button({
   disabled?: boolean;
   /** Shows progress, and can't be pressed meanwhile. */
   busy?: boolean;
-  /** Limits text growth where space is tight. */
+  /** For tight places: limits text growth, and shrinks the label instead of breaking a word. */
   maxFontSizeMultiplier?: number;
 }) {
   const { colors, radius, minTouch } = useTheme();
   const wide = kind === 'wide';
+  const tight = maxFontSizeMultiplier !== undefined;
   const fill = lang ? colors[`${lang}Fill`] : wide ? colors.strong : colors.neutral;
   const ink = lang ? colors.onFill : wide ? colors.onStrong : colors.text;
   return (
@@ -40,6 +41,7 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
+        tight && styles.tight,
         {
           minHeight: wide ? 52 : minTouch,
           borderRadius: wide ? radius.wide : radius.button,
@@ -49,13 +51,28 @@ export function Button({
       ]}
     >
       {busy && <ActivityIndicator color={ink} />}
-      <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.label, wide && styles.wideLabel, { color: ink }]}>{label}</Text>
+      <Text
+        maxFontSizeMultiplier={maxFontSizeMultiplier}
+        numberOfLines={tight ? 1 : undefined}
+        adjustsFontSizeToFit={tight}
+        style={[styles.label, wide && styles.wideLabel, { color: ink }]}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  button: { flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 6 },
+  button: {
+    flexDirection: 'row',
+    gap: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 6,
+  },
+  tight: { paddingHorizontal: 10 },
   label: { fontSize: 15, fontWeight: '600', textAlign: 'center' },
   wideLabel: { fontSize: 17 },
 });

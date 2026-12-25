@@ -107,7 +107,7 @@ export const es: Strings = {
     email: 'Correo electrónico',
     emailHint: 'nombre@example.com',
     password: 'Contraseña',
-    passwordHint: 'Escriba su contraseña',
+    passwordHint: 'Su contraseña',
     show: 'Mostrar contraseña',
     hide: 'Ocultar contraseña',
     submit: 'Iniciar sesión',

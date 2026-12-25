@@ -105,7 +105,7 @@ export const en = {
     email: 'Email',
     emailHint: 'name@example.com',
     password: 'Password',
-    passwordHint: 'Enter your password',
+    passwordHint: 'Your password',
     show: 'Show password',
     hide: 'Hide password',
     submit: 'Log in',

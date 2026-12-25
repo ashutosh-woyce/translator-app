@@ -207,3 +207,14 @@ test('Android names Google beside the translation only', async () => {
   expect(half('es').getByLabelText(/Google/)).toBeTruthy();
   expect(half('en').queryByLabelText(/Google/)).toBeNull();
 });
+
+test('long sentences are a size smaller, so that more of them fits', async () => {
+  const { services } = await renderScreen(FaceToFaceScreen);
+  await press('en', TALK.en);
+  await hear(services, 'partial', 'Hello');
+  const short = half('en').getByText('Hello');
+  const long = 'My daughter has had a fever since last night and she is allergic to penicillin.'.repeat(2);
+  const size = StyleSheet.flatten(short.props.style).fontSize;
+  await hear(services, 'partial', long);
+  expect(StyleSheet.flatten(half('en').getByText(long).props.style).fontSize).toBeLessThan(size);
+});

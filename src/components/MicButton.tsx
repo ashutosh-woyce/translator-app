@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import type { Lang } from '../api/types';
+import { useShortScreen } from '../hooks/useShortScreen';
 import { useT } from '../localization';
 import { useTheme } from '../theme/ThemeProvider';
 import { Icon } from './Icon';
@@ -19,6 +20,8 @@ export function MicButton({
 }) {
   const t = useT();
   const { colors, radius } = useTheme();
+  const short = useShortScreen();
+  const small = size === 'small' || short;
   const name = listening ? 'stop' : 'speak';
   return (
     <Pressable
@@ -29,12 +32,13 @@ export function MicButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        size === 'small' && styles.small,
+        small && styles.small,
+        size === 'small' && short && styles.smallest,
         { borderRadius: radius.mic, backgroundColor: colors[`${lang}Fill`], opacity: pressed ? 0.8 : 1 },
       ]}
     >
       <Animated.View key={name} entering={ZoomIn.duration(150)}>
-        <Icon name={name} size={listening || size === 'small' ? 28 : 34} color={colors.onFill} />
+        <Icon name={name} size={listening || small ? 28 : 34} color={colors.onFill} />
       </Animated.View>
     </Pressable>
   );
@@ -49,4 +53,5 @@ const styles = StyleSheet.create({
     boxShadow: '0 10px 24px rgba(20,32,43,0.22)',
   },
   small: { width: 68, height: 68 },
+  smallest: { width: 56, height: 56 },
 });

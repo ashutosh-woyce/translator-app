@@ -9,6 +9,7 @@ export type TextFieldInput = React.ComponentRef<typeof TextInput>;
 /** A labeled one-line field. `error` appears under it, and `action` is a button inside its right edge. */
 export function TextField({
   label,
+  icon,
   error,
   action,
   testID,
@@ -16,6 +17,7 @@ export function TextField({
   ...input
 }: Omit<TextInputProps, 'style' | 'onFocus' | 'onBlur'> & {
   label: string;
+  icon: IconName;
   error?: string;
   action?: { icon: IconName; label: string; onPress: () => void };
   ref?: React.Ref<TextFieldInput>;
@@ -29,6 +31,9 @@ export function TextField({
         {label}
       </Txt>
       <View style={[styles.box, { backgroundColor: colors.background, borderColor, borderRadius: radius.row }]}>
+        <View style={styles.icon}>
+          <Icon name={icon} size={20} color={colors.textSecondary} />
+        </View>
         <TextInput
           {...input}
           ref={ref}
@@ -69,6 +74,7 @@ export function FieldError({ children }: { children: string }) {
 const styles = StyleSheet.create({
   field: { gap: 6 },
   box: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5 },
-  input: { flex: 1, minHeight: 50, paddingHorizontal: 16, paddingVertical: 12, fontSize: 17 },
+  input: { flex: 1, minHeight: 52, paddingLeft: 10, paddingRight: 4, paddingVertical: 12, fontSize: 16 },
+  icon: { paddingLeft: 14 },
   action: { alignItems: 'center', justifyContent: 'center' },
 });

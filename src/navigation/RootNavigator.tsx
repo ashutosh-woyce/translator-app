@@ -24,9 +24,9 @@ export function RootNavigator() {
   if (status === 'loading') return null; // only for the moment it takes to read the stored session
   return (
     <NavigationContainer theme={theme}>
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Navigator screenOptions={{ headerShown: false, statusBarStyle: isDark ? 'light' : 'dark' }}>
         {status === 'signedOut' ? (
-          <Stack.Screen name="Login" component={LoginScreen} />
+          <Stack.Screen name="Login" component={LoginScreen} options={{ statusBarStyle: 'light' }} />
         ) : setupDone ? (
           <>
             <Stack.Screen name="Tabs" component={Tabs} />

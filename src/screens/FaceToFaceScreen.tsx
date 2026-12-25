@@ -13,6 +13,7 @@ import { Txt } from '../components/Txt';
 import { useConversation, type ConversationHook } from '../hooks/useConversation';
 import { useConversationProblem } from '../hooks/useConversationProblem';
 import { useKeepAwake } from '../hooks/useKeepAwake';
+import { useShortScreen } from '../hooks/useShortScreen';
 import { LanguageProvider, useT } from '../localization';
 import { useSettings } from '../store/settings';
 import { useTheme } from '../theme/ThemeProvider';
@@ -45,6 +46,8 @@ export function FaceToFaceScreen() {
 
 /** Labels stop growing here, so that the words get the room at the largest text sizes. */
 const LABEL_GROWTH = 1.3;
+/** Longer than this, words are shown a size smaller. */
+const LONG = 80;
 
 /** One person's side. Everything in it is in that person's language, whatever the app language is. */
 function Half({ lang, conversation }: { lang: Lang; conversation: ConversationHook }) {
@@ -57,24 +60,33 @@ function Half({ lang, conversation }: { lang: Lang; conversation: ConversationHo
   // A missing voice concerns the person who asked to hear it, anything else the one who spoke.
   const problemHere = error !== undefined && (error === 'voice_missing' ? !speaker : speaker);
   const language = t(`language.${lang}`);
+  const short = useShortScreen();
+  const padding = short ? 12 : spacing.card;
+  const label = (
+    <Txt
+      size="label"
+      color={`${lang}Text`}
+      maxFontSizeMultiplier={LABEL_GROWTH}
+      style={[!listening && styles.capital, short && styles.beside]}
+    >
+      {listening ? t('speak.listening', { language }) : language}
+    </Txt>
+  );
 
   return (
     <View
       testID={`half-${lang}`}
       style={[
         styles.half,
-        { padding: spacing.card, borderRadius: radius.card, backgroundColor: colors[lang === 'es' ? 'halfEs' : 'halfEn'] },
+        {
+          padding,
+          borderRadius: radius.card,
+          backgroundColor: colors[lang === 'es' ? 'halfEs' : 'halfEn'],
+        },
         lang === 'es' && styles.turned,
       ]}
     >
-      <Txt
-        size="label"
-        color={`${lang}Text`}
-        maxFontSizeMultiplier={LABEL_GROWTH}
-        style={!listening && styles.capital}
-      >
-        {listening ? t('speak.listening', { language }) : language}
-      </Txt>
+      {!short && label}
       <ScrollView testID={`words-${lang}`} style={styles.words} contentContainerStyle={styles.wordsContent}>
         {phase === 'idle' && (
           <Txt color="textSecondary" style={styles.centered}>
@@ -82,7 +94,11 @@ function Half({ lang, conversation }: { lang: Lang; conversation: ConversationHo
           </Txt>
         )}
         {words !== '' && (
-          <Txt size="target" style={styles.centered} accessibilityLanguage={lang === 'es' ? 'es-MX' : 'en-US'}>
+          <Txt
+            size={words.length > LONG ? 'source' : 'target'}
+            style={[styles.centered, styles.strong]}
+            accessibilityLanguage={lang === 'es' ? 'es-MX' : 'en-US'}
+          >
             {words}
           </Txt>
         )}
@@ -109,7 +125,7 @@ function Half({ lang, conversation }: { lang: Lang; conversation: ConversationHo
           )}
         </View>
         <MicButton size="small" lang={lang} listening={listening} onPress={listening ? stop : () => start(lang)} />
-        <View style={styles.side} />
+        <View style={styles.side}>{short && label}</View>
       </View>
     </View>
   );
@@ -140,6 +156,8 @@ const styles = StyleSheet.create({
   words: { flex: 1, alignSelf: 'stretch' },
   wordsContent: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
   centered: { textAlign: 'center' },
+  strong: { fontWeight: '600' },
+  beside: { alignSelf: 'flex-end' },
   wide: { alignSelf: 'stretch' },
   controls: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   side: { flex: 1, alignItems: 'flex-start' },

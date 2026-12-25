@@ -7,6 +7,7 @@ import { FaceToFaceScreen } from '../screens/FaceToFaceScreen';
 import { PhrasesScreen } from '../screens/PhrasesScreen';
 import { SpeakScreen } from '../screens/SpeakScreen';
 import { TypeScreen } from '../screens/TypeScreen';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeProvider';
 import type { TabParams } from './types';
 
@@ -41,6 +42,7 @@ function AndroidLabel({ children, color }: { children: string; color: string }) 
 export function Tabs() {
   const t = useT();
   const { colors, android } = useTheme();
+  const insets = useSafeAreaInsets();
   return (
     <Tab.Navigator
       screenOptions={{
@@ -50,6 +52,8 @@ export function Tabs() {
         tabBarActiveTintColor: colors.tabActive,
         tabBarInactiveTintColor: colors.textSecondary,
         tabBarStyle: {
+          // The default height cuts the labels off on phones without a home indicator.
+          height: (android ? 68 : 56) + insets.bottom,
           backgroundColor: colors.tabBar,
           borderTopWidth: android ? 0 : StyleSheet.hairlineWidth,
           borderTopColor: colors.border,

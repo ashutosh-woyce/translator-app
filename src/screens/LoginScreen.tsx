@@ -1,14 +1,17 @@
 import React, { useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 import { AuthError, type AuthErrorCode } from '../api/auth';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
+import { KeyboardSpace } from '../components/KeyboardSpace';
 import { Logo } from '../components/Logo';
-import { Screen } from '../components/Screen';
 import { FieldError, TextField, type TextFieldInput } from '../components/TextField';
 import { Txt } from '../components/Txt';
 import { OWNER, OWNER_EMAIL } from '../constants/owner';
+import { useKeyboardOpen } from '../hooks/useKeyboardOpen';
+import { useShortScreen } from '../hooks/useShortScreen';
 import { useT } from '../localization';
 import { useSession } from '../store/session';
 import { useTheme } from '../theme/ThemeProvider';
@@ -24,7 +27,10 @@ function check(email: string, password: string): Problem | undefined {
 
 export function LoginScreen() {
   const t = useT();
-  const { colors } = useTheme();
+  const { colors, spacing } = useTheme();
+  const { height } = useWindowDimensions();
+  const short = useShortScreen();
+  const typing = useKeyboardOpen(); // the form then gets the room of the logo
   const insets = useSafeAreaInsets();
   const logIn = useSession(session => session.logIn);
   const ended = useSession(session => session.ended);
@@ -59,88 +65,156 @@ export function LoginScreen() {
   const passwordError = at('password_');
 
   return (
-    <Screen scroll fill>
-      <View style={styles.main}>
-        <View style={styles.brand}>
-          <Logo />
-          <Text maxFontSizeMultiplier={1.4} style={[styles.name, { color: colors.text }]}>
-            VozPuente
-          </Text>
-        </View>
+    <View style={[styles.fill, { backgroundColor: colors.background }]}>
+      <KeyboardSpace>
+        <ScrollView
+          testID="login-scroll"
+          bounces={false}
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+          contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.screen }]}
+        >
+          <View
+            style={[
+              styles.hero,
+              { paddingTop: insets.top + (typing ? 12 : Math.min(height * 0.05, 64)) },
+              (typing || short) && styles.heroShort,
+            ]}
+          >
+            <Arches />
+            {!typing && (
+              <>
+                <Logo size={short ? 60 : 96} bare />
+                <Text maxFontSizeMultiplier={1.4} style={styles.name}>
+                  VozPuente
+                </Text>
+              </>
+            )}
+          </View>
 
-        <Card style={styles.form}>
-          <Text accessibilityRole="header" maxFontSizeMultiplier={1.4} style={[styles.title, { color: colors.text }]}>
-            {t('login.title')}
-          </Text>
-          <TextField
-            testID="login-email"
-            label={t('login.email')}
-            error={emailError}
-            placeholder={t('login.emailHint')}
-            value={email}
-            onChangeText={change(setEmail)}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="email-address"
-            autoComplete="email"
-            textContentType="username"
-            returnKeyType="next"
-            submitBehavior="submit"
-            onSubmitEditing={() => passwordInput.current?.focus()}
-          />
-          <TextField
-            testID="login-password"
-            ref={passwordInput}
-            label={t('login.password')}
-            error={passwordError}
-            action={{
-              icon: visible ? 'hide' : 'show',
-              label: t(visible ? 'login.hide' : 'login.show'),
-              onPress: () => setVisible(!visible),
-            }}
-            placeholder={t('login.passwordHint')}
-            value={password}
-            onChangeText={change(setPassword)}
-            secureTextEntry={!visible}
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete="current-password"
-            textContentType="password"
-            returnKeyType="go"
-            onSubmitEditing={() => {
-              submit();
-            }}
-          />
-          {problem && !emailError && !passwordError && <FieldError>{t(`login.problem.${problem}`)}</FieldError>}
-          <Button
-            kind="wide"
-            label={t(busy ? 'login.busy' : 'login.submit')}
-            busy={busy}
-            onPress={() => {
-              submit();
-            }}
-          />
-        </Card>
-      </View>
+          <View
+            style={[
+              styles.form,
+              { paddingLeft: spacing.screen + insets.left, paddingRight: spacing.screen + insets.right },
+            ]}
+          >
+            <Card style={[styles.card, short && styles.cardShort]}>
+              <Text
+                accessibilityRole="header"
+                maxFontSizeMultiplier={1.4}
+                style={[styles.title, { color: colors.text }]}
+              >
+                {t('login.title')}
+              </Text>
+              <TextField
+                testID="login-email"
+                icon="mail"
+                label={t('login.email')}
+                error={emailError}
+                placeholder={t('login.emailHint')}
+                value={email}
+                onChangeText={change(setEmail)}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="email-address"
+                autoComplete="email"
+                textContentType="username"
+                returnKeyType="next"
+                submitBehavior="submit"
+                onSubmitEditing={() => passwordInput.current?.focus()}
+              />
+              <TextField
+                testID="login-password"
+                icon="lock"
+                ref={passwordInput}
+                label={t('login.password')}
+                error={passwordError}
+                action={{
+                  icon: visible ? 'hide' : 'show',
+                  label: t(visible ? 'login.hide' : 'login.show'),
+                  onPress: () => setVisible(!visible),
+                }}
+                placeholder={t('login.passwordHint')}
+                value={password}
+                onChangeText={change(setPassword)}
+                secureTextEntry={!visible}
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="current-password"
+                textContentType="password"
+                returnKeyType="go"
+                onSubmitEditing={() => {
+                  submit();
+                }}
+              />
+              {problem && !emailError && !passwordError && <FieldError>{t(`login.problem.${problem}`)}</FieldError>}
+              <Button
+                kind="wide"
+                label={t(busy ? 'login.busy' : 'login.submit')}
+                busy={busy}
+                onPress={() => {
+                  submit();
+                }}
+              />
+            </Card>
+          </View>
 
-      <View style={[styles.footer, { paddingBottom: insets.bottom }]}>
-        <Txt size="label" color="textSecondary" style={styles.footerText}>
-          {`© ${new Date().getFullYear()} ${OWNER}`}
-        </Txt>
-        <Txt size="label" color="textSecondary" style={styles.footerText} selectable>
-          {OWNER_EMAIL}
-        </Txt>
-      </View>
-    </Screen>
+          <View style={styles.footer}>
+            <Txt size="label" color="textSecondary" style={styles.footerText}>
+              {`© ${new Date().getFullYear()} ${OWNER}`}
+            </Txt>
+            <Txt size="label" color="textSecondary" style={styles.footerText} selectable>
+              {OWNER_EMAIL}
+            </Txt>
+          </View>
+        </ScrollView>
+      </KeyboardSpace>
+      {/* Keeps the clock and battery readable when the form scrolls. */}
+      <View pointerEvents="none" style={[styles.statusBar, { height: insets.top }]} />
+    </View>
+  );
+}
+
+/** The bridge from the logo, faint and larger than the screen. */
+function Arches() {
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.arches}>
+      <Svg width="100%" height="100%" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" fill="none">
+        {[90, 140, 190, 240].map((radius, index) => (
+          <Path
+            key={radius}
+            d={`M${200 - radius} 300A${radius} ${radius} 0 0 1 ${200 + radius} 300`}
+            stroke="#FFFFFF"
+            strokeOpacity={0.09 - index * 0.015}
+            strokeWidth={18}
+          />
+        ))}
+      </Svg>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  main: { gap: 14, marginVertical: 'auto' },
-  brand: { alignItems: 'center', gap: 6, marginBottom: 14 },
-  name: { fontSize: 30, fontWeight: '700', letterSpacing: -0.6, marginTop: 8 },
-  title: { fontSize: 22, fontWeight: '700', letterSpacing: -0.3 },
-  footer: { alignItems: 'center', gap: 2 },
+  fill: { flex: 1 },
+  content: { flexGrow: 1 },
+  // The same navy as the app icon, in both themes.
+  hero: {
+    alignItems: 'center',
+    gap: 8,
+    paddingBottom: 92,
+    backgroundColor: '#14202B',
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
+    overflow: 'hidden',
+  },
+  heroShort: { gap: 4, paddingBottom: 68 },
+  statusBar: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: '#14202B' },
+  arches: { ...StyleSheet.absoluteFill },
+  name: { color: '#FFFFFF', fontSize: 32, fontWeight: '700', letterSpacing: -0.6 },
+  form: { marginTop: -56, width: '100%', maxWidth: 520, alignSelf: 'center' },
+  card: { gap: 16, padding: 20 },
+  cardShort: { gap: 12, padding: 16 },
+  title: { fontSize: 24, fontWeight: '700', letterSpacing: -0.4 },
+  footer: { alignItems: 'center', gap: 2, marginTop: 'auto', paddingTop: 28, paddingHorizontal: 20 },
   footerText: { textAlign: 'center', fontWeight: '400' },
-  form: { gap: 16 },
 });
