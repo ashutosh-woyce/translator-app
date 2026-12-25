@@ -1,8 +1,9 @@
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { Alert, Linking, Platform } from 'react-native';
+import { Alert, Platform } from 'react-native';
 import { AppError } from '../../src/api/errors';
 import { SettingsScreen } from '../../src/screens/SettingsScreen';
 import { usePhrases } from '../../src/store/phrases';
+import { useSession } from '../../src/store/session';
 import { DEFAULT_SETTINGS, useSettings } from '../../src/store/settings';
 import { deviceStorage } from '../../src/store/storage';
 import { createFakeServices, renderScreen } from '../../testing/render';
@@ -141,25 +142,24 @@ describe('offline languages', () => {
   });
 });
 
-describe('about', () => {
-  test('shows the version and opens the licenses', async () => {
-    const { navigation } = await renderScreen(SettingsScreen);
-    expect(screen.getByText(/^Version \d/)).toBeTruthy();
-    await press('button', 'Open-source licenses');
-    expect(navigation.navigate).toHaveBeenCalledWith('Licenses');
-  });
+test.each(['ios', 'android'] as const)('has no About section on %s', async os => {
+  jest.replaceProperty(Platform, 'OS', os);
+  await renderScreen(SettingsScreen);
+  expect(screen.getByText('Theme')).toBeTruthy();
+  expect(screen.queryByText('About')).toBeNull();
+  expect(screen.queryByText(/^Version/)).toBeNull();
+  expect(screen.queryByText('Open-source licenses')).toBeNull();
+  expect(screen.queryByText(/GOOGLE/i)).toBeNull();
+});
 
-  test('Google’s disclaimer and link are on Android', async () => {
-    jest.replaceProperty(Platform, 'OS', 'android');
-    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-    await renderScreen(SettingsScreen);
-    expect(screen.getByText(/^THIS SERVICE MAY CONTAIN TRANSLATIONS POWERED BY GOOGLE\./)).toBeTruthy();
-    await press('button', 'Google Translate');
-    expect(open).toHaveBeenCalledWith('https://translate.google.com');
-  });
-
-  test('and not on iOS, which uses Apple’s translator', async () => {
-    await renderScreen(SettingsScreen);
-    expect(screen.queryByText(/GOOGLE/i)).toBeNull();
-  });
+test('shows who is logged in, and logs out after a clear yes', async () => {
+  const logOut = jest.fn();
+  useSession.setState({ status: 'signedIn', user: { id: '1', email: 'someone@example.com', name: 'Someone' }, logOut });
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  await renderScreen(SettingsScreen);
+  expect(screen.getByText('someone@example.com')).toBeTruthy();
+  await press('button', 'Log out');
+  expect(logOut).not.toHaveBeenCalled();
+  await answer(alert, 'Log out');
+  expect(logOut).toHaveBeenCalled();
 });

@@ -10,6 +10,8 @@ export type TabParams = {
 
 export type RootParams = {
   Tabs: NavigatorScreenParams<TabParams> | undefined;
+  /** Shown alone, until someone has logged in. */
+  Login: undefined;
   Settings: undefined;
   Licenses: undefined;
   /** Shown alone, until it has been completed once. */

@@ -1,38 +1,40 @@
 import { useNavigation } from '@react-navigation/native';
 import React, { type ReactNode } from 'react';
-import { Alert, Linking, StyleSheet, View } from 'react-native';
-import { Card } from '../components/Card';
+import { Alert, StyleSheet, View } from 'react-native';
+import { Button } from '../components/Button';
 import { Header } from '../components/Header';
 import { LanguageStatus } from '../components/LanguageStatus';
 import { Screen } from '../components/Screen';
 import { SettingRow } from '../components/SettingRow';
 import { Txt } from '../components/Txt';
 import { APP_LANGUAGES } from '../constants/languages';
-import { APP_VERSION } from '../constants/version';
 import { useT } from '../localization';
 import { useReadiness } from '../services/appServices';
 import { SPANISH_VOICES } from '../services/voices';
 import { usePhrases } from '../store/phrases';
+import { useSession } from '../store/session';
 import { useSettings } from '../store/settings';
-import { useTheme } from '../theme/ThemeProvider';
 
 const THEMES = ['system', 'light', 'dark'] as const;
-
-/** Google's required wording, which must not be changed or translated. */
-const GOOGLE_DISCLAIMER =
-  'THIS SERVICE MAY CONTAIN TRANSLATIONS POWERED BY GOOGLE. GOOGLE DISCLAIMS ALL WARRANTIES RELATED TO THE TRANSLATIONS, EXPRESS OR IMPLIED, INCLUDING ANY WARRANTIES OF ACCURACY, RELIABILITY, AND ANY IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.';
 
 export function SettingsScreen() {
   const t = useT();
   const navigation = useNavigation();
-  const { android } = useTheme();
   const settings = useSettings();
   const { checked, readiness } = useReadiness();
   const clearRecent = usePhrases(phrases => phrases.clearRecent);
   const { update } = settings;
+  const email = useSession(session => session.user?.email);
+  const logOut = useSession(session => session.logOut);
 
   const voice = readiness.voice.es;
   const fromElsewhere = voice !== null && !SPANISH_VOICES.some(locale => locale === voice);
+
+  const confirmLogOut = () =>
+    Alert.alert(t('login.logOutTitle'), t('login.logOutMessage'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('login.logOut'), style: 'destructive', onPress: logOut },
+    ]);
 
   function toggleHistory() {
     const keepHistory = !settings.keepHistory;
@@ -101,26 +103,9 @@ export function SettingsScreen() {
         ))}
       </Section>
 
-      <Section title={t('settings.about')}>
-        <Card style={styles.about}>
-          <Txt>{t('settings.version', { version: APP_VERSION })}</Txt>
-          <Txt color="textSecondary">{t('settings.privacy')}</Txt>
-          {android && <Txt color="textSecondary">{t('settings.privacyAndroid')}</Txt>}
-          {android && (
-            <Txt size="small" color="textSecondary" accessibilityLanguage="en-US">
-              {GOOGLE_DISCLAIMER}
-            </Txt>
-          )}
-        </Card>
-        <SettingRow label={t('settings.licenses')} onPress={() => navigation.navigate('Licenses')} />
-        {android && (
-          <SettingRow
-            label="Google Translate"
-            onPress={() => {
-              Linking.openURL('https://translate.google.com').catch(() => {});
-            }}
-          />
-        )}
+      <Section title={t('login.account')}>
+        {email && <Txt color="textSecondary">{email}</Txt>}
+        <Button label={t('login.logOut')} onPress={confirmLogOut} />
       </Section>
     </Screen>
   );
@@ -139,5 +124,4 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 const styles = StyleSheet.create({
   section: { gap: 8, marginBottom: 12 },
-  about: { gap: 10 },
 });

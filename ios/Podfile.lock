@@ -2169,6 +2169,30 @@ PODS:
     - ReactNativeDependencies
     - RNWorklets (>= 0.8.0)
     - Yoga
+  - RNKeychain (11.0.0):
+    - hermes-engine
+    - RCTRequired
+    - RCTTypeSafety
+    - React-bridging
+    - React-Core
+    - React-Core-prebuilt
+    - React-cxxstableapi
+    - React-debug
+    - React-Fabric
+    - React-FabricImage
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/core
+    - ReactNativeDependencies
+    - Yoga
   - RNLocalize (3.8.1):
     - hermes-engine
     - RCTRequired
@@ -2573,6 +2597,7 @@ DEPENDENCIES:
   - ReactNativeDependencies (from `../node_modules/react-native/third-party-podspecs/ReactNativeDependencies.podspec`)
   - "RNCClipboard (from `../node_modules/@react-native-clipboard/clipboard`)"
   - RNGestureHandler (from `../node_modules/react-native-gesture-handler`)
+  - RNKeychain (from `../node_modules/react-native-keychain`)
   - RNLocalize (from `../node_modules/react-native-localize`)
   - RNReanimated (from `../node_modules/react-native-reanimated`)
   - RNScreens (from `../node_modules/react-native-screens`)
@@ -2765,6 +2790,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@react-native-clipboard/clipboard"
   RNGestureHandler:
     :path: "../node_modules/react-native-gesture-handler"
+  RNKeychain:
+    :path: "../node_modules/react-native-keychain"
   RNLocalize:
     :path: "../node_modules/react-native-localize"
   RNReanimated:
@@ -2871,6 +2898,7 @@ SPEC CHECKSUMS:
   ReactNativeDependencies: 890532ff89b1599792ad71429ec6a2b4f47a5907
   RNCClipboard: 797e158de7df7af741a746e9b940d8f9c524001c
   RNGestureHandler: 264a2eaf72d2db90102c5fcfdbbfc4fd9ffb778a
+  RNKeychain: df60a54b024b77a5eee67aeb2d2a2d5817b516a7
   RNLocalize: 51495e1a85fa3f0f4bb128ab73ec15daba9e1bef
   RNReanimated: 0e766da5f40ae76a224b53ff0bca558755a2b2e6
   RNScreens: e3f237337e7a16bf6bf1ab02323207b8a82d3688

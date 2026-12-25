@@ -12,3 +12,18 @@ jest.mock('react-native-localize', () => ({
 jest.mock('react-native-nitro-modules', () => ({ NitroModules: {} }));
 jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
 require('react-native-gesture-handler/jestSetup');
+jest.mock('react-native-keychain', () => {
+  let stored = false;
+  return {
+    ACCESSIBLE: { WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'unlocked, this device only' },
+    setGenericPassword: jest.fn(async (username, password, options) => {
+      stored = { username, password, ...options };
+      return stored;
+    }),
+    getGenericPassword: jest.fn(async () => stored),
+    resetGenericPassword: jest.fn(async () => {
+      stored = false;
+      return true;
+    }),
+  };
+});
