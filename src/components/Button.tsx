@@ -12,6 +12,7 @@ export function Button({
   kind,
   selected,
   disabled = false,
+  maxFontSizeMultiplier,
 }: {
   label: string;
   accessibilityLabel?: string;
@@ -20,6 +21,8 @@ export function Button({
   kind?: 'wide';
   selected?: boolean;
   disabled?: boolean;
+  /** Limits text growth where space is tight. */
+  maxFontSizeMultiplier?: number;
 }) {
   const { colors, radius, minTouch } = useTheme();
   const wide = kind === 'wide';
@@ -42,7 +45,7 @@ export function Button({
         },
       ]}
     >
-      <Text style={[styles.label, wide && styles.wideLabel, { color: ink }]}>{label}</Text>
+      <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.label, wide && styles.wideLabel, { color: ink }]}>{label}</Text>
     </Pressable>
   );
 }

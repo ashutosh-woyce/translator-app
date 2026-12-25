@@ -161,6 +161,24 @@ describe('problems', () => {
     expect(services.speech.calls.filter(call => call.startsWith('start'))).toHaveLength(1);
   });
 
+  test('a download that finishes late leaves a new recording alone', async () => {
+    const services = createFakeServices();
+    let finishDownload = () => {};
+    services.speech.statuses = { 'en-US': 'downloadable' };
+    services.speech.startError = new AppError('speech_language_missing');
+    services.speech.download = () => new Promise<void>(resolve => (finishDownload = resolve));
+    await renderScreen(SpeakScreen, { services });
+    await press(START);
+    services.speech.startError = undefined;
+    await press('Get the language');
+    await press('Swap languages');
+    await press(START);
+    await act(async () => finishDownload());
+    expect(services.speech.calls).not.toContain('cancel');
+    expect(screen.getByText('Listening · Spanish')).toBeTruthy();
+    expect(screen.queryByText('Downloading languages…')).toBeNull();
+  });
+
   test('a phone that cannot recognize speech points to Type', async () => {
     const services = createFakeServices();
     services.speech.statuses = { 'en-US': 'unsupported' };

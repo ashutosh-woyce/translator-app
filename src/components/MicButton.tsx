@@ -9,10 +9,12 @@ import { Icon } from './Icon';
 export function MicButton({
   lang,
   listening,
+  size = 'large',
   onPress,
 }: {
   lang: Lang;
   listening: boolean;
+  size?: 'large' | 'small';
   onPress: () => void;
 }) {
   const t = useT();
@@ -27,11 +29,12 @@ export function MicButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
+        size === 'small' && styles.small,
         { borderRadius: radius.mic, backgroundColor: colors[`${lang}Fill`], opacity: pressed ? 0.8 : 1 },
       ]}
     >
       <Animated.View key={name} entering={ZoomIn.duration(150)}>
-        <Icon name={name} size={listening ? 28 : 34} color={colors.onFill} />
+        <Icon name={name} size={listening || size === 'small' ? 28 : 34} color={colors.onFill} />
       </Animated.View>
     </Pressable>
   );
@@ -45,4 +48,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     boxShadow: '0 10px 24px rgba(20,32,43,0.22)',
   },
+  small: { width: 68, height: 68 },
 });

@@ -29,13 +29,17 @@ export async function renderScreen(
   { params, services }: { params?: object; services?: ReturnType<typeof createFakeServices> } = {},
 ) {
   const handlers: Record<string, Array<() => void>> = {};
+  let focused = true;
   const navigation = {
-    /** Fires a navigation event, such as 'blur'. */
-    emit: (event: string) => handlers[event]?.forEach(handler => handler()),
+    /** Fires 'focus' or 'blur', as switching tabs does. */
+    emit: (event: 'focus' | 'blur') => {
+      focused = event === 'focus';
+      handlers[event]?.forEach(handler => handler());
+    },
     navigate: jest.fn(),
     goBack: jest.fn(),
     setParams: jest.fn(),
-    isFocused: () => true,
+    isFocused: () => focused,
     addListener: (event: string, handler: () => void) => {
       (handlers[event] ??= []).push(handler);
       return () => {

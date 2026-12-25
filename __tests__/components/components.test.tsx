@@ -136,3 +136,10 @@ test('content is at most 600 points wide', async () => {
   );
   expect(screen.getByTestId('screen-content')).toHaveStyle({ maxWidth: 600, alignSelf: 'center' });
 });
+
+test('language names stop growing before they break in the middle', async () => {
+  await renderApp(<LanguageBar from="en" onSwap={jest.fn()} />);
+  for (const name of ['English', 'Spanish']) {
+    expect(screen.getByText(name).props.maxFontSizeMultiplier).toBeLessThanOrEqual(1.6);
+  }
+});

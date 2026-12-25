@@ -29,7 +29,7 @@ export function LanguageBar({ from, onSwap }: { from: Lang; onSwap: () => void }
       ]}
     >
       <View accessible accessibilityLabel={t('common.direction', names)} style={StyleSheet.absoluteFill} />
-      <Txt importantForAccessibility="no" accessible={false} color={`${from}Text`} style={styles.name}>
+      <Txt maxFontSizeMultiplier={1.6} importantForAccessibility="no" accessible={false} color={`${from}Text`} style={styles.name}>
         {names.from}
       </Txt>
       <Pressable
@@ -51,7 +51,7 @@ export function LanguageBar({ from, onSwap }: { from: Lang; onSwap: () => void }
           <Icon name="swap" size={20} color={colors.onStrong} />
         </Animated.View>
       </Pressable>
-      <Txt importantForAccessibility="no" accessible={false} color={`${to}Text`} style={styles.name}>
+      <Txt maxFontSizeMultiplier={1.6} importantForAccessibility="no" accessible={false} color={`${to}Text`} style={styles.name}>
         {names.to}
       </Txt>
     </View>

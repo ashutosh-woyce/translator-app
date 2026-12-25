@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Linking } from 'react-native';
 import type { ErrorCode } from '../api/errors';
 import { useT } from '../localization';
@@ -26,8 +26,15 @@ export function useConversationProblem({ phase, error, from, retry, cancel }: Co
   const [failed, setFailed] = useState<{ download: Download; code: ErrorCode }>();
   const [downloading, setDownloading] = useState(false);
 
-  // A download problem belongs to the error it tried to fix.
-  useEffect(() => setFailed(undefined), [phase, error]);
+  // A download belongs to the error it tries to fix. Once that has passed, it must not touch the conversation.
+  const attempt = useRef<object>(undefined);
+  useEffect(() => {
+    setFailed(undefined);
+    setDownloading(false);
+    return () => {
+      attempt.current = undefined;
+    };
+  }, [phase, error, from]);
 
   const noSpeech = error === 'speech_language_missing' && readiness.speech[from] === 'unsupported';
   const code = failed?.code ?? (noSpeech ? 'speech_unavailable' : error);
@@ -37,9 +44,12 @@ export function useConversationProblem({ phase, error, from, retry, cancel }: Co
   async function get(download: Download, allowCellular = false) {
     setFailed(undefined);
     setDownloading(true);
+    const current = {};
+    attempt.current = current;
     const ready = await (download === 'speech'
       ? languages.downloadSpeech(from)
       : languages.downloadTranslation(allowCellular));
+    if (current !== attempt.current) return;
     setDownloading(false);
     if (!ready) {
       const reason = languages.getState().error;

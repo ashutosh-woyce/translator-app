@@ -15,8 +15,8 @@ import { Skeleton } from '../components/Skeleton';
 import { Txt } from '../components/Txt';
 import { useConversation } from '../hooks/useConversation';
 import { useConversationProblem } from '../hooks/useConversationProblem';
+import { useKeepAwake } from '../hooks/useKeepAwake';
 import { useT } from '../localization';
-import { useServices } from '../services/appServices';
 import { otherLang } from '../services/conversation';
 import { usePhrases } from '../store/phrases';
 import { useSettings } from '../store/settings';
@@ -26,7 +26,6 @@ export function SpeakScreen() {
   const t = useT();
   const { spacing } = useTheme();
   const navigation = useNavigation();
-  const { speech } = useServices();
   const from = useSettings(settings => settings.from);
   const autoPlay = useSettings(settings => settings.autoPlay);
   const updateSettings = useSettings(settings => settings.update);
@@ -48,13 +47,7 @@ export function SpeakScreen() {
   useEffect(() => navigation.addListener('blur', () => setFocused(false)), [navigation, setFocused]);
   useEffect(() => navigation.addListener('focus', () => setFocused(true)), [navigation, setFocused]);
 
-  useEffect(() => {
-    if (!listening) return;
-    speech.setKeepAwake(true).catch(() => {});
-    return () => {
-      speech.setKeepAwake(false).catch(() => {});
-    };
-  }, [listening, speech]);
+  useKeepAwake(listening);
 
   const pair = from === 'en' ? ([source, target] as const) : ([target, source] as const);
   const saved = usePhrases(phrases => phase === 'result' && phrases.isSaved(...pair));

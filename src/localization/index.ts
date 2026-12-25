@@ -1,4 +1,5 @@
 import i18next from 'i18next';
+import { createContext, useContext } from 'react';
 import { initReactI18next, useTranslation } from 'react-i18next';
 import { getLocales } from 'react-native-localize';
 import type { Lang } from '../api/types';
@@ -25,4 +26,9 @@ export const setAppLanguage = (lang: Lang) => i18n.changeLanguage(lang);
 /** Reads strings in one language, whatever the app language is. */
 export const translateIn = (lang: Lang) => i18n.getFixedT(lang);
 
-export const useT = () => useTranslation(undefined, { i18n }).t;
+const FixedLanguage = createContext<Lang | undefined>(undefined);
+
+/** Everything inside reads in this language, whatever the app language is. */
+export const LanguageProvider = FixedLanguage.Provider;
+
+export const useT = () => useTranslation(undefined, { i18n, lng: useContext(FixedLanguage) }).t;

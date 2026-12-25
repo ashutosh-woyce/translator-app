@@ -37,7 +37,11 @@ export function Header({
   return (
     <View style={[styles.row, { paddingHorizontal: theme.spacing.screen }]}>
       {onBack && button(t('common.back'), 'back', onBack)}
-      <Text accessibilityRole="header" style={[styles.title, theme.title, { color: theme.colors.text }]}>
+      <Text
+        accessibilityRole="header"
+        maxFontSizeMultiplier={1.4} // already large, and the content needs the room
+        style={[styles.title, theme.title, { color: theme.colors.text }]}
+      >
         {title}
       </Text>
       {onSettings && button(t('common.settings'), 'settings', onSettings)}
