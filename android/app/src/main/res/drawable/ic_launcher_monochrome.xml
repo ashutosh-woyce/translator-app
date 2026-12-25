@@ -1,0 +1,11 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="1024" android:viewportHeight="1024">
+  <!-- docs/design/app-icon.svg, sized for the area every launcher shows. -->
+  <group android:pivotX="512" android:pivotY="512" android:scaleX="0.66" android:scaleY="0.66">
+    <path android:pathData="M512 272A340 340 0 0 1 852 612" android:strokeColor="#FFFFFF" android:strokeWidth="80" android:strokeLineCap="round" />
+    <path android:pathData="M172 612A340 340 0 0 1 512 272" android:strokeColor="#FFFFFF" android:strokeWidth="80" android:strokeLineCap="round" />
+    <path android:pathData="M372 540V612" android:strokeColor="#FFFFFF" android:strokeWidth="80" android:strokeLineCap="round" />
+    <path android:pathData="M512 440V612" android:strokeColor="#FFFFFF" android:strokeWidth="80" android:strokeLineCap="round" />
+    <path android:pathData="M652 540V612" android:strokeColor="#FFFFFF" android:strokeWidth="80" android:strokeLineCap="round" />
+    <path android:pathData="M172 752H852" android:strokeColor="#FFFFFF" android:strokeWidth="80" android:strokeLineCap="round" />
+  </group>
+</vector>

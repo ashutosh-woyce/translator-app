@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- A bridge between two languages. The cables are the bars of a voice. -->
+  <rect width="1024" height="1024" fill="#14202B"/>
+  <g fill="none" stroke-width="80" stroke-linecap="round">
+    <path d="M512 272A340 340 0 0 1 852 612" stroke="#F2A477" />
+    <path d="M172 612A340 340 0 0 1 512 272" stroke="#8FB0FF" />
+    <path d="M372 540V612" stroke="#8FB0FF"/>
+    <path d="M512 440V612" stroke="#FFFFFF"/>
+    <path d="M652 540V612" stroke="#F2A477"/>
+    <path d="M172 752H852" stroke="#FFFFFF"/>
+  </g>
+</svg>
