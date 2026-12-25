@@ -26,6 +26,20 @@ export const es: Strings = {
     startSpeaking: 'Empezar a hablar en {{language}}',
     stopSpeaking: 'Detener y traducir',
   },
+  speak: {
+    empty: 'Toque el micrófono y hable en {{from}}. Aquí aparecerá la traducción en {{to}}.',
+    youSaid: 'Usted dijo · {{language}}',
+    listening: 'Escuchando · {{language}}',
+    live: '{{language}} · en vivo',
+    tapToSpeak: 'Toque y hable en {{language}}',
+    tapWhenDone: 'Toque cuando termine',
+    useTyping: 'Mejor escribir',
+  },
+  speechHelp: {
+    title: 'Agregar voz sin conexión en {{language}}',
+    ios: 'En la app Ajustes, abra General y luego Teclado. Agregue un teclado en {{language}}, active Activar dictado y espere con wifi a que se descargue el idioma.',
+    android: 'En los ajustes del teléfono, busque «reconocimiento de voz» y descargue {{language}} para usarlo sin conexión.',
+  },
   type: {
     label: 'Escriba en {{language}}',
     characters: '{{used}} de {{max}} caracteres',

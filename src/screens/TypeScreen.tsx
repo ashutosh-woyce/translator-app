@@ -1,6 +1,6 @@
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import React, { useEffect } from 'react';
-import { Alert, Keyboard, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Keyboard, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { Chip } from '../components/Chip';
@@ -14,6 +14,7 @@ import { Txt } from '../components/Txt';
 import { LIMITS } from '../constants/limits';
 import { SAMPLES } from '../constants/samples';
 import { useAddVoice } from '../hooks/useAddVoice';
+import { useMobileDataPrompt } from '../hooks/useMobileDataPrompt';
 import { useT } from '../localization';
 import type { TabParams } from '../navigation/types';
 import { otherLang } from '../services/conversation';
@@ -32,6 +33,7 @@ export function TypeScreen() {
   const from = useSettings(settings => settings.from);
   const autoPlay = useSettings(settings => settings.autoPlay);
   const addVoice = useAddVoice();
+  const askMobileData = useMobileDataPrompt();
   const typed = useTypedTranslation();
   const { draft, result, status, error, open, stopPlaying, downloadThenTranslate } = typed;
   const to = otherLang(from);
@@ -56,10 +58,7 @@ export function TypeScreen() {
     if (error === 'voice_missing') {
       addVoice(to);
     } else if (error === 'needs_wifi') {
-      Alert.alert(t('mobileData.title'), t('mobileData.message'), [
-        { text: t('common.cancel'), style: 'cancel' },
-        { text: t('mobileData.confirm'), onPress: () => downloadThenTranslate(true) },
-      ]);
+      askMobileData(() => downloadThenTranslate(true));
     } else if (error && DOWNLOAD_ERRORS.includes(error)) {
       downloadThenTranslate(false);
     } else {

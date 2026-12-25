@@ -2,6 +2,8 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import { useServices } from '../services/appServices';
 
+export type ConversationHook = ReturnType<typeof useConversation>;
+
 /** One conversation for as long as the screen is mounted. */
 export function useConversation() {
   const { createConversation } = useServices();
@@ -19,6 +21,6 @@ export function useConversation() {
     };
   }, [conversation]);
 
-  const { start, stop, cancel, retry, togglePlay } = conversation;
-  return { ...state, start, stop, cancel, retry, togglePlay };
+  const { start, stop, cancel, retry, togglePlay, onLevel, setFocused } = conversation;
+  return { ...state, start, stop, cancel, retry, togglePlay, onLevel, setFocused };
 }

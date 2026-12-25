@@ -9,6 +9,7 @@ const SIZES = {
   small: { fontSize: 15, lineHeight: 21 },
   source: { fontSize: 21, lineHeight: 28 },
   target: { fontSize: 24, lineHeight: 32, fontWeight: '600' },
+  live: { fontSize: 24, lineHeight: 32 },
 } as const;
 
 export function Txt({

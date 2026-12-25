@@ -28,12 +28,20 @@ export async function renderScreen(
   Component: ComponentType,
   { params, services }: { params?: object; services?: ReturnType<typeof createFakeServices> } = {},
 ) {
+  const handlers: Record<string, Array<() => void>> = {};
   const navigation = {
+    /** Fires a navigation event, such as 'blur'. */
+    emit: (event: string) => handlers[event]?.forEach(handler => handler()),
     navigate: jest.fn(),
     goBack: jest.fn(),
     setParams: jest.fn(),
     isFocused: () => true,
-    addListener: jest.fn(() => () => {}),
+    addListener: (event: string, handler: () => void) => {
+      (handlers[event] ??= []).push(handler);
+      return () => {
+        handlers[event] = handlers[event].filter(other => other !== handler);
+      };
+    },
   };
   const view = await renderApp(
     <NavigationContext.Provider value={navigation as never}>

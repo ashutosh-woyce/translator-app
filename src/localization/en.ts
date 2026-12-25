@@ -24,6 +24,20 @@ export const en = {
     startSpeaking: 'Start speaking {{language}}',
     stopSpeaking: 'Stop and translate',
   },
+  speak: {
+    empty: 'Tap the microphone and speak {{from}}. The {{to}} translation appears here.',
+    youSaid: 'You said · {{language}}',
+    listening: 'Listening · {{language}}',
+    live: '{{language}} · live',
+    tapToSpeak: 'Tap and speak {{language}}',
+    tapWhenDone: 'Tap when you finish',
+    useTyping: 'Use typing instead',
+  },
+  speechHelp: {
+    title: 'Add offline speech for {{language}}',
+    ios: 'In the Settings app, open General, then Keyboard. Add a keyboard for {{language}}, turn on Enable Dictation, and wait on Wi-Fi for the language to download.',
+    android: 'In your phone’s settings, search for “speech recognition” and download {{language}} for offline use.',
+  },
   type: {
     label: 'Type in {{language}}',
     characters: '{{used}} of {{max}} characters',

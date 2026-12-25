@@ -12,8 +12,6 @@ export interface ConversationState {
   from: Lang;
   source: string;
   target: string;
-  /** Microphone loudness from 0 to 1. */
-  level: number;
   playing: boolean;
   error?: ErrorCode;
 }
@@ -21,6 +19,8 @@ export interface ConversationState {
 export interface Conversation {
   getState(): ConversationState;
   subscribe(fn: () => void): () => void;
+  /** Microphone loudness from 0 to 1. Kept out of the state because it changes many times a second. */
+  onLevel(fn: (level: number) => void): () => void;
   start(from: Lang): Promise<void>;
   stop(): Promise<void>;
   cancel(): Promise<void>;
@@ -29,6 +29,8 @@ export interface Conversation {
   togglePlay(): Promise<void>;
   onBackground(): void;
   onForeground(): void;
+  /** Leaving the screen stops listening and playback, and keeps any result. */
+  setFocused(focused: boolean): void;
   dispose(): void;
 }
 
@@ -55,10 +57,10 @@ export function createConversation(deps: ConversationDeps): Conversation {
     from: deps.settings().from,
     source: '',
     target: '',
-    level: 0,
     playing: false,
   };
   const listeners = new Set<() => void>();
+  const levelListeners = new Set<(level: number) => void>();
 
   /** The current run. Work that finds a different id after waiting is out of date. */
   let session = '';
@@ -66,6 +68,7 @@ export function createConversation(deps: ConversationDeps): Conversation {
   let hearing = false;
   let interrupted = false;
   let inBackground = false;
+  let focused = true;
   let playId = 0;
   let liveId = 0;
   let shownLiveId = 0;
@@ -110,7 +113,7 @@ export function createConversation(deps: ConversationDeps): Conversation {
 
   function fail(error: ErrorCode) {
     endListening();
-    set(error === 'cancelled' ? { phase: 'idle', level: 0 } : { phase: 'error', error, level: 0 });
+    set(error === 'cancelled' ? { phase: 'idle' } : { phase: 'error', error });
   }
 
   // Playback
@@ -156,14 +159,14 @@ export function createConversation(deps: ConversationDeps): Conversation {
 
   async function translateFinal(id: string) {
     const { source, from } = state;
-    set({ phase: 'translating', level: 0, error: undefined });
+    set({ phase: 'translating', error: undefined });
     try {
       const target = await translator.translate(source, from, otherLang(from));
       if (id !== session) return;
       set({ phase: 'result', target });
       if (from === 'en') deps.recordRecent(source, target);
       else deps.recordRecent(target, source);
-      if (deps.settings().autoPlay && !inBackground) play(true);
+      if (deps.settings().autoPlay && !inBackground && focused) play(true);
     } catch (problem) {
       if (id !== session) return;
       const { code } = toAppError(problem);
@@ -191,7 +194,7 @@ export function createConversation(deps: ConversationDeps): Conversation {
       interrupted = true;
       fail('interrupted');
     } else {
-      set({ phase: 'idle', level: 0 });
+      set({ phase: 'idle' });
     }
   }
 
@@ -203,7 +206,7 @@ export function createConversation(deps: ConversationDeps): Conversation {
     }
     const id = session;
     ['silence', 'noSpeech', 'max'].forEach(name => clearTimer(name as Timer));
-    set({ phase: 'translating', level: 0 });
+    set({ phase: 'translating' });
     startTimer('final', FINAL_TIMEOUT_MS, () => finish(id, ''));
     try {
       await speech.stop();
@@ -228,7 +231,7 @@ export function createConversation(deps: ConversationDeps): Conversation {
         hear(event.text);
         break;
       case 'level':
-        if (state.phase === 'listening') set({ level: event.level });
+        if (state.phase === 'listening') levelListeners.forEach(fn => fn(event.level));
         break;
       case 'final':
         finish(session, event.text);
@@ -246,7 +249,7 @@ export function createConversation(deps: ConversationDeps): Conversation {
     const wasPlaying = state.playing;
     const id = newRun();
     const current = () => id === session;
-    set({ phase: 'listening', from, source: '', target: '', level: 0, playing: false, error: undefined });
+    set({ phase: 'listening', from, source: '', target: '', playing: false, error: undefined });
     try {
       if (wasHearing) await speech.cancel();
       // The microphone must never hear the app's own voice.
@@ -276,7 +279,7 @@ export function createConversation(deps: ConversationDeps): Conversation {
     const wasHearing = hearing;
     const wasPlaying = state.playing;
     newRun();
-    set({ phase: 'idle', source: '', target: '', level: 0, playing: false, error: undefined });
+    set({ phase: 'idle', source: '', target: '', playing: false, error: undefined });
     if (wasHearing) await speech.cancel();
     if (wasPlaying) await playback.stop();
   }
@@ -289,6 +292,12 @@ export function createConversation(deps: ConversationDeps): Conversation {
       listeners.add(fn);
       return () => {
         listeners.delete(fn);
+      };
+    },
+    onLevel(fn) {
+      levelListeners.add(fn);
+      return () => {
+        levelListeners.delete(fn);
       };
     },
     start,
@@ -322,6 +331,12 @@ export function createConversation(deps: ConversationDeps): Conversation {
       if (!interrupted) return;
       interrupted = false;
       translateFinal(session);
+    },
+    setFocused(next) {
+      focused = next;
+      if (focused) return;
+      if (state.phase === 'listening') cancel().catch(() => {});
+      else if (state.playing) stopPlaying().catch(() => {});
     },
     dispose() {
       cancel().catch(() => {});

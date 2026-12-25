@@ -12,13 +12,23 @@ function Bar({ level, share, color }: { level: SharedValue<number>; share: numbe
   return <Animated.View style={[styles.bar, { backgroundColor: color }, height]} />;
 }
 
-/** Follows the real microphone level, from 0 to 1. */
-export function LevelBars({ level, lang }: { level: number; lang: Lang }) {
+/** Follows the real microphone level without re-rendering. */
+export function LevelBars({
+  onLevel,
+  lang,
+}: {
+  onLevel: (fn: (level: number) => void) => () => void;
+  lang: Lang;
+}) {
   const { colors } = useTheme();
   const shown = useSharedValue(0);
-  useEffect(() => {
-    shown.value = withTiming(level, { duration: 100 });
-  }, [level, shown]);
+  useEffect(
+    () =>
+      onLevel(level => {
+        shown.value = withTiming(level, { duration: 100 });
+      }),
+    [onLevel, shown],
+  );
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.row}>
       {SHAPE.map((share, index) => (

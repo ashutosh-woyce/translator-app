@@ -49,11 +49,18 @@ describe('listening', () => {
     expect(conversation.getState()).toMatchObject({ phase: 'listening', from: 'en', source: 'Where is' });
   });
 
-  test('reports the microphone level', async () => {
+  test('reports the microphone level without changing the state', async () => {
     const { conversation, listen, speech } = setup();
+    const levels: number[] = [];
+    const stop = conversation.onLevel(level => levels.push(level));
     await listen();
+    const before = conversation.getState();
     speech.emit({ type: 'level', sessionId: speech.sessionId, level: 0.6 });
-    expect(conversation.getState().level).toBe(0.6);
+    speech.emit({ type: 'level', sessionId: 'old', level: 0.9 });
+    stop();
+    speech.emit({ type: 'level', sessionId: speech.sessionId, level: 0.7 });
+    expect(levels).toEqual([0.6]);
+    expect(conversation.getState()).toBe(before);
   });
 
   test('translates live at most once every 400 ms, using the newest words', async () => {
@@ -389,4 +396,40 @@ test('playback has fully stopped before the microphone starts', async () => {
   await starting;
   expect(count(speech.calls, 'start')).toBe(2);
   expect(conversation.getState().playing).toBe(false);
+});
+
+describe('leaving the screen', () => {
+  test('cancels listening', async () => {
+    const { conversation, listen, say, speech } = setup();
+    await listen();
+    say('partial', 'Hello');
+    conversation.setFocused(false);
+    await flush();
+    expect(speech.calls).toContain('cancel');
+    expect(conversation.getState().phase).toBe('idle');
+  });
+
+  test('stops playback and keeps the result', async () => {
+    const { conversation, listen, say, playback } = setup();
+    await listen();
+    say('final', 'Hello');
+    await flush();
+    conversation.setFocused(false);
+    await flush();
+    expect(playback.calls.at(-1)).toBe('stop');
+    expect(conversation.getState()).toMatchObject({ phase: 'result', playing: false });
+  });
+
+  test('a translation that finishes elsewhere is kept but not played', async () => {
+    const { conversation, listen, say, translator, playback, count } = setup();
+    const reply = deferred<string>();
+    translator.respond = () => reply.promise;
+    await listen();
+    say('final', 'Hello');
+    conversation.setFocused(false);
+    reply.resolve('Hola');
+    await flush();
+    expect(conversation.getState()).toMatchObject({ phase: 'result', target: 'Hola' });
+    expect(count(playback.calls, 'speak')).toBe(0);
+  });
 });
