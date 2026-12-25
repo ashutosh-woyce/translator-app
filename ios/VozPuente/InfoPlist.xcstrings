@@ -1,0 +1,18 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSMicrophoneUsageDescription" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "VozPuente listens while you speak so it can translate your words. Audio stays on this phone." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "VozPuente escucha mientras usted habla para traducir sus palabras. El audio se queda en este teléfono." } }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "VozPuente turns your speech into text on this phone so it can translate it." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "VozPuente convierte su voz en texto en este teléfono para traducirla." } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

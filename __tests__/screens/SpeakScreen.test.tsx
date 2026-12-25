@@ -1,4 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import React, { Profiler } from 'react';
 import { Alert, Linking, Platform } from 'react-native';
 import { AppError } from '../../src/api/errors';
 import { SAMPLES } from '../../src/constants/samples';
@@ -242,4 +243,26 @@ test('Android names Google beside live and final translations', async () => {
   expect(screen.getByLabelText('Powered by Google Translate')).toBeTruthy();
   await hear(services, 'final', 'Hello');
   expect(screen.getByLabelText('Powered by Google Translate')).toBeTruthy();
+});
+
+test('microphone levels never redraw the screen, but words do', async () => {
+  const drawn = jest.fn();
+  const Profiled = () => (
+    <Profiler id="speak" onRender={drawn}>
+      <SpeakScreen />
+    </Profiler>
+  );
+  const services = createFakeServices();
+  await renderScreen(Profiled, { services });
+  await press(START);
+  drawn.mockClear();
+  const { speech } = services;
+  await act(async () => {
+    for (let step = 0; step < 50; step++) {
+      speech.emit({ type: 'level', sessionId: speech.sessionId, level: step / 50 });
+    }
+  });
+  expect(drawn).not.toHaveBeenCalled();
+  await hear(services, 'partial', 'Hello');
+  expect(drawn).toHaveBeenCalled();
 });
