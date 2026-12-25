@@ -4,25 +4,28 @@ import { useTheme } from '../theme/ThemeProvider';
 import { Icon } from './Icon';
 import { Txt } from './Txt';
 
-/** A switch when `value` is given, otherwise a button. */
+/** A switch with `value`, one choice of several with `selected`, and otherwise a button. */
 export function SettingRow({
   label,
   detail,
   value,
+  selected,
   onPress,
 }: {
   label: string;
   detail?: string;
   value?: boolean;
+  selected?: boolean;
   onPress: () => void;
 }) {
   const { colors, radius, minTouch, android } = useTheme();
   const isSwitch = value !== undefined;
+  const isChoice = selected !== undefined;
   return (
     <Pressable
-      accessibilityRole={isSwitch ? 'switch' : 'button'}
+      accessibilityRole={isSwitch ? 'switch' : isChoice ? 'radio' : 'button'}
       accessibilityLabel={detail ? `${label}, ${detail}` : label}
-      accessibilityState={isSwitch ? { checked: value } : undefined}
+      accessibilityState={isSwitch || isChoice ? { checked: value ?? selected } : undefined}
       onPress={onPress}
       style={({ pressed }) => [
         styles.row,
@@ -56,7 +59,8 @@ export function SettingRow({
           <View style={[styles.knob, { backgroundColor: value ? colors.onFill : colors.textSecondary }]} />
         </View>
       )}
-      {!isSwitch && (
+      {isChoice && <Txt color="enText" style={styles.tick}>{selected ? '✓' : ''}</Txt>}
+      {!isSwitch && !isChoice && (
         <View style={styles.forward}>
           <Icon name="back" size={18} color={colors.textSecondary} />
         </View>
@@ -73,5 +77,6 @@ const styles = StyleSheet.create({
   off: { flexDirection: 'row-reverse', justifyContent: 'space-between' },
   mark: { fontSize: 13, fontWeight: '700', paddingHorizontal: 4 },
   knob: { width: 22, height: 22, borderRadius: 11 },
+  tick: { fontWeight: '700' },
   forward: { transform: [{ rotate: '180deg' }] },
 });

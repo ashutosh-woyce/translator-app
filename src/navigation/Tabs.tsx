@@ -1,6 +1,6 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Icon, type IconName } from '../components/Icon';
 import { useT } from '../localization';
 import { FaceToFaceScreen } from '../screens/FaceToFaceScreen';
@@ -29,6 +29,15 @@ function TabIcon({ icon, focused, color }: { icon: IconName; focused: boolean; c
   );
 }
 
+/** Labels stay on one line when Android text is large. iOS shows its own enlarged label instead. */
+function AndroidLabel({ children, color }: { children: string; color: string }) {
+  return (
+    <Text numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2} style={[styles.label, { color }]}>
+      {children}
+    </Text>
+  );
+}
+
 export function Tabs() {
   const t = useT();
   const { colors, android } = useTheme();
@@ -48,6 +57,7 @@ export function Tabs() {
         },
         tabBarIconStyle: styles.icon,
         tabBarLabelStyle: styles.label,
+        tabBarLabel: android ? AndroidLabel : undefined,
       }}
     >
       {TABS.map(({ name, title, icon, component }) => (

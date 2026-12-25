@@ -9,6 +9,8 @@ export interface Readiness {
   speech: Record<Lang, ResourceStatus>;
   /** The voice that will be used, or null when none is installed. */
   voice: Record<Lang, string | null>;
+  /** Every installed offline voice. */
+  voices: string[];
 }
 
 export interface LanguagesState {
@@ -36,6 +38,7 @@ export function createLanguages({ speech, translator, playback, settings }: Deps
       translation: 'downloadable',
       speech: { en: 'downloadable', es: 'downloadable' },
       voice: { en: null, es: null },
+      voices: [],
     },
   };
   const listeners = new Set<() => void>();
@@ -71,7 +74,13 @@ export function createLanguages({ speech, translator, playback, settings }: Deps
       ]);
       if (id !== refreshId) return;
       const voice = (lang: Lang) => pickVoice(voices, lang, settings().spanishVoice);
-      const readiness = { permission, translation, speech: { en, es }, voice: { en: voice('en'), es: voice('es') } };
+      const readiness = {
+        permission,
+        translation,
+        speech: { en, es },
+        voice: { en: voice('en'), es: voice('es') },
+        voices,
+      };
       set({ checked: true, readiness: withDownloads(readiness) });
     } catch (problem) {
       if (id === refreshId) set({ checked: true, error: toAppError(problem).code });

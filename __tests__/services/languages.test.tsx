@@ -26,6 +26,7 @@ test('reports what is ready for each language', async () => {
     translation: 'downloadable',
     speech: { en: 'installed', es: 'downloadable' },
     voice: { en: 'en-US', es: null },
+    voices: ['en-US'],
   });
 });
 

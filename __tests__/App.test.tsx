@@ -7,6 +7,19 @@ jest.mock('../src/services/nativeServices', () => ({
   createNativeServices: () => require('../testing/render').createFakeServices(),
 }));
 
+beforeEach(() => useSettings.setState({ setupDone: true }));
+
+test('a first run starts with setup, and finishing it opens the tabs', async () => {
+  useSettings.setState({ setupDone: false });
+  await render(<App />);
+  expect(screen.getByText('Step 1 of 3')).toBeTruthy();
+  expect(screen.queryByLabelText(/^Face to face/)).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Start translating' }));
+  expect(screen.getByLabelText(/^Face to face/)).toBeTruthy();
+});
+
 test('shows the four tabs, and opens and closes Settings', async () => {
   await render(<App />);
   ['Speak', 'Type', 'Face to face', 'Saved'].forEach(name =>

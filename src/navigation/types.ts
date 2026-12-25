@@ -11,6 +11,9 @@ export type TabParams = {
 export type RootParams = {
   Tabs: NavigatorScreenParams<TabParams> | undefined;
   Settings: undefined;
+  Licenses: undefined;
+  /** Shown alone, until it has been completed once. */
+  Setup: undefined;
 };
 
 declare global {

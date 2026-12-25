@@ -1,13 +1,13 @@
 import { useNavigation } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Linking } from 'react-native';
+import { Linking } from 'react-native';
 import type { ErrorCode } from '../api/errors';
 import { useT } from '../localization';
 import type { TabParams } from '../navigation/types';
 import { useReadiness, useServices } from '../services/appServices';
 import { otherLang } from '../services/conversation';
-import { useTheme } from '../theme/ThemeProvider';
+import { useAddSpeech } from './useAddSpeech';
 import { useAddVoice } from './useAddVoice';
 import type { ConversationHook } from './useConversation';
 import { useMobileDataPrompt } from './useMobileDataPrompt';
@@ -18,10 +18,10 @@ type Download = 'speech' | 'translation';
 export function useConversationProblem({ phase, error, from, retry, cancel }: ConversationHook) {
   const t = useT();
   const navigation = useNavigation<BottomTabNavigationProp<TabParams>>();
-  const { android } = useTheme();
   const { languages } = useServices();
   const { readiness } = useReadiness();
   const addVoice = useAddVoice();
+  const addSpeech = useAddSpeech();
   const askMobileData = useMobileDataPrompt();
   const [failed, setFailed] = useState<{ download: Download; code: ErrorCode }>();
   const [downloading, setDownloading] = useState(false);
@@ -76,12 +76,7 @@ export function useConversationProblem({ phase, error, from, retry, cancel }: Co
         break;
       case 'speech_language_missing':
         if (readiness.speech[from] === 'manual') {
-          const language = t(`language.${from}`);
-          Alert.alert(
-            t('speechHelp.title', { language }),
-            t(android ? 'speechHelp.android' : 'speechHelp.ios', { language }),
-            [{ text: t('voiceHelp.ok') }],
-          );
+          addSpeech(from);
         } else {
           get('speech');
         }
