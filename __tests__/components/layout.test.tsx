@@ -1,7 +1,7 @@
 import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
 import { act, screen } from '@testing-library/react-native';
 import React from 'react';
-import { Appearance, Keyboard, Text } from 'react-native';
+import { Appearance, Dimensions, Keyboard, Text } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { Screen } from '../../src/components/Screen';
 import { LoginScreen } from '../../src/screens/LoginScreen';
@@ -44,7 +44,9 @@ test.each([
   expect(set).toHaveBeenCalledWith(expected);
 });
 
-test('Log in makes room for the form while the keyboard is open', async () => {
+const withKeyboard = async (height: number, check: () => void) => {
+  const { fontScale, scale, width } = Dimensions.get('window');
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ fontScale, scale, width, height });
   const listeners: Record<string, () => void> = {};
   jest.spyOn(Keyboard, 'addListener').mockImplementation(((event: string, fn: () => void) => {
     listeners[event] = fn;
@@ -53,9 +55,18 @@ test('Log in makes room for the form while the keyboard is open', async () => {
   useSession.setState({ status: 'signedOut', ended: undefined });
   await renderScreen(LoginScreen);
   expect(screen.getByText('VozPuente')).toBeTruthy();
+  expect(screen.getByText(/^©/)).toBeTruthy();
   await act(async () => (listeners.keyboardWillShow ?? listeners.keyboardDidShow)());
-  expect(screen.queryByText('VozPuente')).toBeNull();
   expect(screen.getByRole('button', { name: 'Log in' })).toBeTruthy();
+  expect(screen.queryByText(/^©/)).toBeNull();
+  check();
   await act(async () => (listeners.keyboardWillHide ?? listeners.keyboardDidHide)());
   expect(screen.getByText('VozPuente')).toBeTruthy();
-});
+  expect(screen.getByText(/^©/)).toBeTruthy();
+};
+
+test('Log in keeps its name above the form while the keyboard is open', () =>
+  withKeyboard(851, () => expect(screen.getByText('VozPuente')).toBeTruthy()));
+
+test('on small phones the form gets all the room while the keyboard is open', () =>
+  withKeyboard(667, () => expect(screen.queryByText('VozPuente')).toBeNull()));
