@@ -1,6 +1,6 @@
 # Device proof (Task 3 gate)
 
-Status: **waiting for speech tests on real phones.** Last updated 2026-12-25.
+Status: **iPhone passed (reported by the owner, no log seen). Android phone still to be tested.** Last updated 2026-12-25.
 
 ## Confirmed without a phone
 
@@ -21,10 +21,10 @@ Status: **waiting for speech tests on real phones.** Last updated 2026-12-25.
 | Step | iPhone XR, iOS 18.7.12 | Android phone |
 |---|---|---|
 | Release build installed and launched | Yes | Not connected |
-| Speech languages offered | | |
-| Installed voices | | |
-| Translation download | | |
-| Airplane mode: English speech → Spanish translation → heard | | |
-| Airplane mode: Spanish speech → English translation → heard | | |
-| Words before a short pause are kept | | |
-| Settings path for adding a speech language | | |
+| Speech languages offered | Not reported | |
+| Installed voices | Not reported | |
+| Translation download | Worked (implied by the airplane-mode result) | |
+| Airplane mode: English speech → Spanish translation → heard | **Passed**, owner's report | |
+| Airplane mode: Spanish speech → English translation → heard | **Passed**, owner's report | |
+| Words before a short pause are kept | Not reported | |
+| Settings path for adding a speech language | Not reported | |
