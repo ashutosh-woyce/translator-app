@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { AuthError, type AuthErrorCode } from '../../src/api/auth';
 import { LoginScreen } from '../../src/screens/LoginScreen';
 import { useSession } from '../../src/store/session';
@@ -74,4 +74,33 @@ test('says why the last session ended', async () => {
   useSession.setState({ ended: 'session_expired' });
   await renderScreen(LoginScreen);
   expect(screen.getByRole('alert')).toHaveTextContent(/session has ended/);
+});
+
+test('says which app this is', async () => {
+  await renderScreen(LoginScreen);
+  expect(screen.getByText('VozPuente')).toBeTruthy();
+  expect(screen.getByText('Offline English and Spanish translator')).toBeTruthy();
+});
+
+test.each([
+  ['', 'secret', 'login-email', 'login-password'],
+  ['nonsense', 'secret', 'login-email', 'login-password'],
+  ['a@b.co', '', 'login-password', 'login-email'],
+])('shows the problem with "%s" and "%s" at its own field', async (email, password, wrong, right) => {
+  await renderScreen(LoginScreen);
+  await fill(email, password);
+  await submit();
+  expect(within(screen.getByTestId(wrong)).getByRole('alert')).toBeTruthy();
+  expect(within(screen.getByTestId(right)).queryByRole('alert')).toBeNull();
+});
+
+test('shows progress while logging in', async () => {
+  let finish!: () => void;
+  logIn.mockImplementation(() => new Promise<void>(resolve => (finish = resolve)));
+  await renderScreen(LoginScreen);
+  await fill('a@b.co', 'secret');
+  await submit();
+  expect(screen.getByRole('button', { name: 'Logging in…' })).toBeBusy();
+  await act(async () => finish());
+  expect(screen.getByRole('button', { name: 'Log in' })).not.toBeBusy();
 });

@@ -104,8 +104,10 @@ export const es: Strings = {
   },
   login: {
     title: 'Iniciar sesión',
+    tagline: 'Traductor de inglés y español sin conexión',
     message: 'Necesita internet para iniciar sesión. Después, VozPuente funciona sin conexión.',
     email: 'Correo electrónico',
+    emailHint: 'nombre@example.com',
     password: 'Contraseña',
     show: 'Mostrar contraseña',
     hide: 'Ocultar contraseña',

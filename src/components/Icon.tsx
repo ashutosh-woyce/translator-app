@@ -10,6 +10,8 @@ const PATHS = {
   swap: 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4',
   back: 'M15 5l-7 7 7 7',
   settings: 'M4 7h10M18 7h2M4 17h2M10 17h10',
+  show: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z',
+  hide: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7zM4 20L20 4',
   stop: '',
 };
 export type IconName = keyof typeof PATHS;
@@ -34,6 +36,7 @@ export function Icon({ name, size = 22, color }: { name: IconName; size?: number
       strokeLinejoin="round"
     >
       <Path d={PATHS[name]} />
+      {(name === 'show' || name === 'hide') && <Circle cx={12} cy={12} r={3} />}
       {name === 'settings' && <Circle cx={16} cy={7} r={2.4} />}
       {name === 'settings' && <Circle cx={8} cy={17} r={2.4} />}
     </Svg>

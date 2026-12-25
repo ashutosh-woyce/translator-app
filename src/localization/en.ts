@@ -102,8 +102,10 @@ export const en = {
   },
   login: {
     title: 'Log in',
+    tagline: 'Offline English and Spanish translator',
     message: 'You need internet to log in. After that, VozPuente works offline.',
     email: 'Email',
+    emailHint: 'name@example.com',
     password: 'Password',
     show: 'Show password',
     hide: 'Hide password',

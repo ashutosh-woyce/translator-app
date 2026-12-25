@@ -1,16 +1,17 @@
 import React, { useRef, useState } from 'react';
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { AuthError, type AuthErrorCode } from '../api/auth';
 import { Button } from '../components/Button';
-import { Header } from '../components/Header';
+import { Card } from '../components/Card';
+import { Logo } from '../components/Logo';
 import { Screen } from '../components/Screen';
+import { FieldError, TextField, type TextFieldInput } from '../components/TextField';
 import { Txt } from '../components/Txt';
 import { useT } from '../localization';
 import { useSession } from '../store/session';
 import { useTheme } from '../theme/ThemeProvider';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-type Input = React.ComponentRef<typeof TextInput>;
 type Problem = AuthErrorCode | 'email_missing' | 'email_invalid' | 'password_missing';
 
 function check(email: string, password: string): Problem | undefined {
@@ -21,6 +22,7 @@ function check(email: string, password: string): Problem | undefined {
 
 export function LoginScreen() {
   const t = useT();
+  const { colors } = useTheme();
   const logIn = useSession(session => session.logIn);
   const ended = useSession(session => session.ended);
   const [email, setEmail] = useState('');
@@ -28,7 +30,7 @@ export function LoginScreen() {
   const [visible, setVisible] = useState(false);
   const [problem, setProblem] = useState<Problem | undefined>(ended);
   const [busy, setBusy] = useState(false);
-  const passwordInput = useRef<Input>(null);
+  const passwordInput = useRef<TextFieldInput>(null);
 
   async function submit() {
     if (busy) return;
@@ -49,78 +51,86 @@ export function LoginScreen() {
     setProblem(undefined);
   };
 
+  const at = (field: string) => (problem?.startsWith(field) ? t(`login.problem.${problem}`) : undefined);
+  const emailError = at('email_');
+  const passwordError = at('password_');
+
   return (
-    <Screen scroll header={<Header title={t('login.title')} />}>
-      <Txt color="textSecondary">{t('login.message')}</Txt>
-      <Field
-        label={t('login.email')}
-        value={email}
-        onChangeText={change(setEmail)}
-        keyboardType="email-address"
-        autoComplete="email"
-        textContentType="username"
-        returnKeyType="next"
-        submitBehavior="submit"
-        onSubmitEditing={() => passwordInput.current?.focus()}
-      />
-      <Field
-        ref={passwordInput}
-        label={t('login.password')}
-        value={password}
-        onChangeText={change(setPassword)}
-        secureTextEntry={!visible}
-        autoComplete="current-password"
-        textContentType="password"
-        returnKeyType="go"
-        onSubmitEditing={() => {
-          submit();
-        }}
-      />
-      <View style={styles.show}>
-        <Button label={t(visible ? 'login.hide' : 'login.show')} onPress={() => setVisible(!visible)} />
-      </View>
-      {problem && (
-        <Txt color="danger" accessibilityRole="alert" accessibilityLiveRegion="polite">
-          {t(`login.problem.${problem}`)}
+    <Screen scroll centered>
+      <View style={styles.brand}>
+        <Logo />
+        <Text maxFontSizeMultiplier={1.4} style={[styles.name, { color: colors.text }]}>
+          VozPuente
+        </Text>
+        <Txt color="textSecondary" style={styles.center}>
+          {t('login.tagline')}
         </Txt>
-      )}
-      <Button
-        kind="wide"
-        label={t(busy ? 'login.busy' : 'login.submit')}
-        disabled={busy}
-        onPress={() => {
-          submit();
-        }}
-      />
+      </View>
+
+      <Card style={styles.form}>
+        <Text accessibilityRole="header" maxFontSizeMultiplier={1.4} style={[styles.title, { color: colors.text }]}>
+          {t('login.title')}
+        </Text>
+        <TextField
+          testID="login-email"
+          label={t('login.email')}
+          error={emailError}
+          placeholder={t('login.emailHint')}
+          value={email}
+          onChangeText={change(setEmail)}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="email-address"
+          autoComplete="email"
+          textContentType="username"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => passwordInput.current?.focus()}
+        />
+        <TextField
+          testID="login-password"
+          ref={passwordInput}
+          label={t('login.password')}
+          error={passwordError}
+          action={{
+            icon: visible ? 'hide' : 'show',
+            label: t(visible ? 'login.hide' : 'login.show'),
+            onPress: () => setVisible(!visible),
+          }}
+          value={password}
+          onChangeText={change(setPassword)}
+          secureTextEntry={!visible}
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="current-password"
+          textContentType="password"
+          returnKeyType="go"
+          onSubmitEditing={() => {
+            submit();
+          }}
+        />
+        {problem && !emailError && !passwordError && <FieldError>{t(`login.problem.${problem}`)}</FieldError>}
+        <Button
+          kind="wide"
+          label={t(busy ? 'login.busy' : 'login.submit')}
+          busy={busy}
+          onPress={() => {
+            submit();
+          }}
+        />
+      </Card>
+
+      <Txt size="small" color="textSecondary" style={styles.center}>
+        {t('login.message')}
+      </Txt>
     </Screen>
   );
 }
 
-function Field({ label, ref, ...input }: TextInputProps & { label: string; ref?: React.Ref<Input> }) {
-  const { colors, radius } = useTheme();
-  return (
-    <View style={styles.field}>
-      <Txt size="label" color="textSecondary">
-        {label}
-      </Txt>
-      <TextInput
-        {...input}
-        ref={ref}
-        accessibilityLabel={label}
-        autoCapitalize="none"
-        autoCorrect={false}
-        selectionColor={colors.enText}
-        style={[
-          styles.input,
-          { color: colors.text, backgroundColor: colors.card, borderColor: colors.border, borderRadius: radius.row },
-        ]}
-      />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  field: { gap: 6 },
-  input: { minHeight: 52, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 12, fontSize: 17 },
-  show: { alignItems: 'flex-start' },
+  brand: { alignItems: 'center', gap: 6, marginBottom: 14 },
+  name: { fontSize: 30, fontWeight: '700', letterSpacing: -0.6, marginTop: 8 },
+  title: { fontSize: 22, fontWeight: '700', letterSpacing: -0.3 },
+  center: { textAlign: 'center' },
+  form: { gap: 16 },
 });

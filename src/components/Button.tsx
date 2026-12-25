@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 import type { Lang } from '../api/types';
 import { useTheme } from '../theme/ThemeProvider';
 
@@ -12,6 +12,7 @@ export function Button({
   kind,
   selected,
   disabled = false,
+  busy = false,
   maxFontSizeMultiplier,
 }: {
   label: string;
@@ -21,6 +22,8 @@ export function Button({
   kind?: 'wide';
   selected?: boolean;
   disabled?: boolean;
+  /** Shows progress, and can't be pressed meanwhile. */
+  busy?: boolean;
   /** Limits text growth where space is tight. */
   maxFontSizeMultiplier?: number;
 }) {
@@ -32,8 +35,8 @@ export function Button({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled, selected }}
-      disabled={disabled}
+      accessibilityState={{ disabled: disabled || busy, busy, selected }}
+      disabled={disabled || busy}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
@@ -45,13 +48,14 @@ export function Button({
         },
       ]}
     >
+      {busy && <ActivityIndicator color={ink} />}
       <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.label, wide && styles.wideLabel, { color: ink }]}>{label}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  button: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 6 },
+  button: { flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 6 },
   label: { fontSize: 15, fontWeight: '600', textAlign: 'center' },
   wideLabel: { fontSize: 17 },
 });
